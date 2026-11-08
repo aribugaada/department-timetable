@@ -7,7 +7,7 @@ Every assignment satisfies all hard constraints (HC-01 to HC-09); soft constrain
 produce warnings. Sessions that cannot be placed are reported with the reason, and a classroom
 request email draft can be generated for sessions without a suitable room.
 
-**Team:** [Team XX] · [Name Surname] ([GitHub username]) · [Name Surname] ([GitHub username])
+**Team:** Ada Arıbuğa ([aribugaada](https://github.com/aribugaada)) · Selin Karacaferoğlu ([seliinkraca1](https://github.com/seliinkraca1))
 
 ## Requirements
 
