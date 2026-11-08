@@ -1,0 +1,6 @@
+# ID; Name; unavailable=Day HH-HH, Day ; available=Day, Day ; prefers=morning|afternoon
+I01; Dr. Kaya; unavailable=Fri 13-17
+I02; Dr. Demir; available=Mon, Tue, Wed, Thu
+I03; Dr. Yildiz; unavailable=Mon 09-12
+I04; Dr. Sahin; unavailable=Fri
+I05; Dr. Aksoy; prefers=morning

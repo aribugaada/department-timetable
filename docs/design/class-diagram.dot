@@ -1,0 +1,127 @@
+digraph UML {
+  graph [rankdir=TB, splines=ortho, nodesep=0.35, ranksep=0.55, fontname="Helvetica", pad=0.2];
+  node [shape=plain, fontname="Helvetica", fontsize=9];
+  edge [fontname="Helvetica", fontsize=8, arrowsize=0.7];
+
+  Main [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef3fa">
+   <tr><td bgcolor="#c9d8ee"><b>Main</b></td></tr>
+   <tr><td align="left" balign="left">- store: DataStore<br/>- timetable: Timetable<br/>- scheduler: Scheduler<br/>- printer: TimetablePrinter<br/>- emails: EmailGenerator<br/>- dataFolder: String<br/>- loaded: boolean</td></tr>
+   <tr><td align="left" balign="left">+ main(args: String[]): void<br/>+ run(): void<br/>- loadData(): void<br/>- generate(): void<br/>- viewYear() / viewAll() / viewUnscheduled()<br/>- modify(): void<br/>- tryMove(s: Session): boolean<br/>- classroomRequest(): void<br/>- save(): void</td></tr></table>>];
+
+  DataLoader [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef3fa">
+   <tr><td bgcolor="#c9d8ee"><b>DataLoader</b></td></tr>
+   <tr><td align="left" balign="left">- store: DataStore<br/>- messages: List&lt;String&gt;<br/>- warnings: List&lt;String&gt;</td></tr>
+   <tr><td align="left" balign="left">+ loadAll(folder: String): boolean<br/>- loadInstructors(f: File): void<br/>- loadRooms(f: File): void<br/>- loadCourses(f: File): void<br/>- loadConstraints(f: File): void<br/>- applyRequest(r: SpecialRequest): String</td></tr></table>>];
+
+  DataStore [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef3fa">
+   <tr><td bgcolor="#c9d8ee"><b>DataStore</b></td></tr>
+   <tr><td align="left" balign="left">- instructors: Map&lt;String,Instructor&gt;<br/>- rooms: Map&lt;String,Room&gt;<br/>- courses: Map&lt;String,Course&gt;<br/>- requests: List&lt;SpecialRequest&gt;</td></tr>
+   <tr><td align="left" balign="left">+ findCourse(code: String): Course<br/>+ findRoom(id: String): Room<br/>+ findSession(id: String): Session<br/>+ getAllSessions(): List&lt;Session&gt;</td></tr></table>>];
+
+  Scheduler [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#fbecdc">
+   <tr><td bgcolor="#f3d2ad"><b>Scheduler</b></td></tr>
+   <tr><td align="left" balign="left">- store: DataStore<br/>- timetable: Timetable<br/>- checker: ConstraintChecker<br/>- log: List&lt;String&gt;</td></tr>
+   <tr><td align="left" balign="left">+ generate(): void<br/>- placeFixed(s: Session): boolean<br/>- placeBySearch(s: Session): void<br/>+ candidateRooms(s: Session): List&lt;Room&gt;<br/>+ allSlots(length: int): List&lt;TimeSlot&gt;</td></tr></table>>];
+
+  ConstraintChecker [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#fbecdc">
+   <tr><td bgcolor="#f3d2ad"><b>ConstraintChecker</b></td></tr>
+   <tr><td align="left" balign="left">- timetable: Timetable</td></tr>
+   <tr><td align="left" balign="left">+ checkHard(s, slot, room): List&lt;Violation&gt;<br/>+ checkTime(s, slot): List&lt;Violation&gt;<br/>+ checkRoom(s, slot, room): List&lt;Violation&gt;<br/>+ checkSoft(s, slot, room): List&lt;Violation&gt;</td></tr></table>>];
+
+  Timetable [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef3fa">
+   <tr><td bgcolor="#c9d8ee"><b>Timetable</b></td></tr>
+   <tr><td align="left" balign="left">- assignments: List&lt;Assignment&gt;<br/>- unscheduled: Map&lt;Session,UnscheduledSession&gt;<br/>- warnings: Map&lt;Session,List&lt;Violation&gt;&gt;</td></tr>
+   <tr><td align="left" balign="left">+ assign(s, slot, room, soft): void<br/>+ remove(s: Session): Assignment<br/>+ markUnscheduled(u: UnscheduledSession): void<br/>+ getAssignment(s: Session): Assignment<br/>+ findAt(year: int, d: Day, hour: int): Assignment</td></tr></table>>];
+
+  TimetablePrinter [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef3fa">
+   <tr><td bgcolor="#c9d8ee"><b>TimetablePrinter</b></td></tr>
+   <tr><td align="left" balign="left">- timetable: Timetable</td></tr>
+   <tr><td align="left" balign="left">+ yearGrid(year: int): String<br/>+ allSessions(): String<br/>+ unscheduledReport(): String<br/>+ saveToFiles(folder: String): String</td></tr></table>>];
+
+  EmailGenerator [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef3fa">
+   <tr><td bgcolor="#c9d8ee"><b>EmailGenerator</b></td></tr>
+   <tr><td align="left" balign="left">- checker: ConstraintChecker</td></tr>
+   <tr><td align="left" balign="left">+ suggestTime(s: Session): TimeSlot<br/>+ draft(s: Session, t: TimeSlot): String<br/>+ save(s, text, folder): String</td></tr></table>>];
+
+  Course [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef7ef">
+   <tr><td bgcolor="#cfe7d3"><b>Course</b></td></tr>
+   <tr><td align="left" balign="left">- code: String<br/>- title: String<br/>- yearGroup: int<br/>- instructor: Instructor<br/>- theoryHours: int<br/>- labHours: int<br/>- students: int<br/>- theoryRoomType: RoomType<br/>- labMayPrecedeTheory: boolean<br/>- sessions: List&lt;Session&gt;</td></tr>
+   <tr><td align="left" balign="left">- createSessions(): void<br/>+ getSession(t: SessionType): Session</td></tr></table>>];
+
+  Session [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef7ef">
+   <tr><td bgcolor="#cfe7d3"><b>Session</b></td></tr>
+   <tr><td align="left" balign="left">- course: Course<br/>- type: SessionType<br/>- hours: int<br/>- requiredRoom: Room<br/>- requiredRoomMandatory: boolean<br/>- fixedSlot: TimeSlot<br/>- fixedMandatory: boolean</td></tr>
+   <tr><td align="left" balign="left">+ getId(): String<br/>+ getRequiredRoomType(): RoomType<br/>+ hasFixedTime(): boolean</td></tr></table>>];
+
+  Instructor [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef7ef">
+   <tr><td bgcolor="#cfe7d3"><b>Instructor</b></td></tr>
+   <tr><td align="left" balign="left">- id: String<br/>- name: String<br/>- unavailableSlots: List&lt;TimeSlot&gt;<br/>- avoidSlots: List&lt;TimeSlot&gt;<br/>- assignedCourses: List&lt;Course&gt;<br/>- preference: Preference</td></tr>
+   <tr><td align="left" balign="left">+ findUnavailableOverlap(s: TimeSlot): TimeSlot<br/>+ prefers(s: TimeSlot): boolean</td></tr></table>>];
+
+  Room [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef7ef">
+   <tr><td bgcolor="#cfe7d3"><b>Room</b></td></tr>
+   <tr><td align="left" balign="left">- id: String<br/>- type: RoomType<br/>- capacity: int<br/>- unavailableSlots: List&lt;TimeSlot&gt;</td></tr>
+   <tr><td align="left" balign="left">+ isSuitableFor(s: Session): boolean<br/>+ isAvailable(slot: TimeSlot): boolean</td></tr></table>>];
+
+  TimeSlot [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef7ef">
+   <tr><td bgcolor="#cfe7d3"><b>TimeSlot</b></td></tr>
+   <tr><td align="left" balign="left">- day: Day<br/>- startHour: int<br/>- length: int</td></tr>
+   <tr><td align="left" balign="left">+ getEndHour(): int<br/>+ isWithinWorkingHours(): boolean<br/>+ overlaps(o: TimeSlot): boolean<br/>+ parse(text: String): TimeSlot</td></tr></table>>];
+
+  Assignment [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#eef7ef">
+   <tr><td bgcolor="#cfe7d3"><b>Assignment</b></td></tr>
+   <tr><td align="left" balign="left">- session: Session<br/>- slot: TimeSlot<br/>- room: Room</td></tr></table>>];
+
+  SpecialRequest [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#f4f4f4">
+   <tr><td bgcolor="#dddddd"><b>SpecialRequest</b></td></tr>
+   <tr><td align="left" balign="left">- type: Type<br/>- mandatory: boolean<br/>- target: String<br/>- value: String<br/>- lineNumber: int</td></tr></table>>];
+
+  Violation [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#f4f4f4">
+   <tr><td bgcolor="#dddddd"><b>Violation</b></td></tr>
+   <tr><td align="left" balign="left">- code: String<br/>- message: String<br/>- hard: boolean</td></tr>
+   <tr><td align="left" balign="left">+ isRoomRelated(): boolean</td></tr></table>>];
+
+  UnscheduledSession [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#f4f4f4">
+   <tr><td bgcolor="#dddddd"><b>UnscheduledSession</b></td></tr>
+   <tr><td align="left" balign="left">- session: Session<br/>- problemType: ProblemType<br/>- reason: String</td></tr></table>>];
+
+  Enums [label=<<table border="1" cellborder="0" cellspacing="0" cellpadding="2" bgcolor="#f4f4f4">
+   <tr><td bgcolor="#dddddd"><b>«enumerations»</b></td></tr>
+   <tr><td align="left" balign="left">Day: MON, TUE, WED, THU, FRI<br/>RoomType: CLASSROOM, LABORATORY<br/>SessionType: THEORY, LAB<br/>Instructor.Preference: NONE, MORNING, AFTERNOON<br/>SpecialRequest.Type: FIXED_TIME, ROOM,<br/>   INSTRUCTOR_UNAVAILABLE, LAB_BEFORE_THEORY<br/>UnscheduledSession.ProblemType: NO_ROOM, CONSTRAINT</td></tr></table>>];
+
+  {rank=same; Main;}
+  {rank=same; DataLoader; Scheduler; TimetablePrinter; EmailGenerator;}
+  {rank=same; DataStore; ConstraintChecker; Timetable;}
+  {rank=same; Course; Instructor; Room; Assignment; UnscheduledSession;}
+  {rank=same; Session; TimeSlot; SpecialRequest; Violation; Enums;}
+
+  edge [arrowtail=odiamond, arrowhead=none, dir=back];
+  Main -> DataStore [taillabel="1", headlabel="1"];
+  Main -> Timetable [taillabel="1", headlabel="1"];
+  Main -> Scheduler; Main -> TimetablePrinter; Main -> EmailGenerator;
+  Scheduler -> ConstraintChecker [taillabel="1", headlabel="1"];
+  DataStore -> Course [headlabel="0..*"];
+  DataStore -> Instructor [headlabel="0..*"];
+  DataStore -> Room [headlabel="0..*"];
+  DataStore -> SpecialRequest [headlabel="0..*"];
+  Course -> Session [headlabel="1..2"];
+  Timetable -> Assignment [headlabel="0..*"];
+  Timetable -> UnscheduledSession [headlabel="0..*"];
+
+  edge [arrowhead=open, arrowtail=none, dir=forward, style=dashed];
+  Main -> DataLoader [xlabel="uses"];
+  DataLoader -> DataStore [xlabel="fills"];
+  Scheduler -> DataStore; Scheduler -> Timetable [xlabel="writes"];
+  ConstraintChecker -> Timetable [xlabel="reads"];
+  ConstraintChecker -> Violation [xlabel="creates"];
+  TimetablePrinter -> Timetable; EmailGenerator -> ConstraintChecker;
+
+  edge [arrowhead=open, style=solid];
+  Course -> Instructor [headlabel="1", taillabel="0..*"];
+  Assignment -> Session [headlabel="1"];
+  Assignment -> TimeSlot [headlabel="1"];
+  Assignment -> Room [headlabel="1"];
+  UnscheduledSession -> Session [headlabel="1"];
+  Session -> TimeSlot [headlabel="0..1", xlabel="fixed"];
+  Session -> Room [headlabel="0..1", xlabel="required"];
+}
