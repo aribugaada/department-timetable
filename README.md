@@ -129,3 +129,4 @@ exist, to show the input error handling.
 - `output/timetable.txt`: weekly grid of every year group, unscheduled sessions and warnings
 - `output/timetable.csv`: one line per scheduled session
 - `output/classroom_request_<SESSION>.txt`: classroom request email draft
+Reviewed by Selin Karacaferoğlu.
