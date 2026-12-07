@@ -1,0 +1,2 @@
+# course;session;request type;value;priority
+CHK102;T;FIXED_TIME;Fri 09;MANDATORY

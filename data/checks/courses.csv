@@ -1,0 +1,4 @@
+# Dataset "checks": a second, labelled dataset used to show a session that exhausts every candidate.
+# code,title,year,instructorId,theoryHours,labHours,students
+CHK101,Algorithms Seminar,1,I10,3,0,25
+CHK102,Discrete Mathematics,1,I11,3,0,25

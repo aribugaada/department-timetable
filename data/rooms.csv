@@ -1,5 +1,5 @@
-id,type,capacity,unavailable
+# id,type,capacity,unavailable periods (Day HH-HH separated by |)
 A101,Classroom,80,
-A102,Classroom,40,Thu 13-17
-B201,Laboratory,30,
+A102,Classroom,40,
+B201,Laboratory,30,Fri 13-17
 B202,Laboratory,50,
