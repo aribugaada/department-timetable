@@ -1,0 +1,6 @@
+# id;name;unavailable;preferred
+I01;Dr. Erdem;Mon 09-17, Tue 09-12;
+I02;Dr. Koc;;Mon-Fri 09-13
+I03;Dr. Sen;Wed 09-17, Thu 09-17, Fri 09-17;
+I04;Dr. Acar;Fri 09-17;Mon-Thu 09-12
+I05;Dr. Uslu;Mon 09-12;

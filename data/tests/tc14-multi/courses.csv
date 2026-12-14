@@ -1,0 +1,11 @@
+# TC-14 Many constraints at the same time: fixed times, required and preferred rooms, a preferred time,
+# instructor unavailability and preferences, room unavailability, shared instructors and year groups.
+# code,title,year,instructorId,theoryHours,labHours,students
+M101,Calculus,1,I01,3,0,60
+M102,Programming I,1,I02,3,2,45
+M103,Physics,1,I03,2,2,45
+M201,Databases,2,I02,3,2,40
+M202,Algorithms,2,I04,3,0,40
+M301,Networks,3,I05,2,2,35
+M302,Operating Systems,3,I04,3,2,35
+M401,Capstone Project,4,I05,2,0,30

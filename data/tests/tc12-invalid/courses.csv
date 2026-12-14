@@ -1,0 +1,9 @@
+# TC-12 Invalid input data. rooms.csv is missing on purpose.
+# code,title,year,instructorId,theoryHours,labHours,students
+BAD101,Valid Course,1,I01,3,0,30
+BAD102,Negative Hours,1,I01,-2,0,30
+BAD103,Year Out Of Range,7,I01,3,0,30
+BAD104,Missing Fields,1,I01
+BAD105,No Hours,1,I01,0,0,30
+BAD101,Duplicate Code,1,I01,3,0,30
+BAD106,Zero Students,1,I01,3,0,0

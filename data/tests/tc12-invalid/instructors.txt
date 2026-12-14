@@ -1,0 +1,6 @@
+# id;name;unavailable;preferred
+I01;Dr. Valid;;
+I02;Dr. Bad Day;Funday 09-12;
+I03;Dr. Bad Hours;Mon 15-11;
+;No Id;;
+I01;Dr. Duplicate;;
