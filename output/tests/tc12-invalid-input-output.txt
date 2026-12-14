@@ -1,0 +1,34 @@
+
+--------------------------------------------------
+Select an option: 1
+=== LOAD INPUT DATA ===
+Reading data/tests/tc12-invalid/instructors.txt  1 instructors loaded, 4 skipped
+Reading data/tests/tc12-invalid/courses.csv  1 courses loaded (1 sessions), 6 skipped
+Reading data/tests/tc12-invalid/constraints.txt  0 requests loaded (0 mandatory, 0 preferred), 6 ignored
+WARNINGS:
+  instructors.txt, line 3: unknown day "Funday" -> record skipped
+  instructors.txt, line 4: period end must be after start in "Mon 15-11" -> record skipped
+  instructors.txt, line 5: incomplete record (id and name are required) -> record skipped
+  instructors.txt, line 6: duplicate instructor I01 -> record skipped
+  rooms.csv: file not found at data/tests/tc12-invalid/rooms.csv -> nothing loaded
+  courses.csv, line 4: hours cannot be negative -> record skipped
+  courses.csv, line 5: year must be 1-4, found 7 -> record skipped
+  courses.csv, line 6: incomplete record (7 fields expected, found 4) -> record skipped
+  courses.csv, line 7: course has no theory or lab hours -> record skipped
+  courses.csv, line 8: duplicate course BAD101 -> record skipped
+  courses.csv, line 9: students must be greater than 0 -> record skipped
+  constraints.txt, line 2: BAD101-T (3 h) cannot start at Mon 16:00 and finish by 17:00 -> request ignored
+  constraints.txt, line 3: BAD101 has no LAB session -> request ignored
+  constraints.txt, line 4: priority must be MANDATORY or PREFERRED -> request ignored
+  constraints.txt, line 5: unknown request type "MOVE_TO_MARS" -> request ignored
+  constraints.txt, line 6: room "Z999" not found -> request ignored
+  constraints.txt, line 7: course "BAD999" not found -> request ignored
+Data loaded with 17 warning(s).
+
+--------------------------------------------------
+Select an option: 2
+No courses or rooms were loaded; check the warnings of option 1.
+
+--------------------------------------------------
+Select an option: 0
+Goodbye.

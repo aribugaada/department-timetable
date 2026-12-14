@@ -1,0 +1,86 @@
+
+--------------------------------------------------
+Select an option: 1
+=== LOAD INPUT DATA ===
+Reading data/tests/tc08-sc01/instructors.txt  2 instructors loaded, 0 skipped
+Reading data/tests/tc08-sc01/rooms.csv  2 rooms loaded, 0 skipped
+Reading data/tests/tc08-sc01/courses.csv  2 courses loaded (4 sessions), 0 skipped
+Reading data/tests/tc08-sc01/constraints.txt  3 requests loaded (3 mandatory, 0 preferred), 0 ignored
+Data loaded with 0 warning(s).
+
+--------------------------------------------------
+Select an option: 2
+=== AUTOMATIC TIMETABLE GENERATION ===
+Step 1/2: Processing fixed-time requests...
+  [OK]   LAB101-T   Wed 09:00-11:00 A101 (fixed by request)
+  [OK]   LAB102-T   Wed 13:00-15:00 A101 (fixed by request)
+Step 2/2: Scheduling remaining sessions...
+  [OK]   LAB101-L   Wed 11:00-13:00 B201 (after 18 rejected, 14 skipped for preferences)
+  [OK]   LAB102-L   Mon 09:00-11:00 B201
+--------------------------------------------------
+SUMMARY  Total sessions: 4 | Scheduled: 4 | Unscheduled: 0 | Soft warnings: 0
+--------------------------------------------------
+
+--------------------------------------------------
+Select an option: 9
+Session ID (e.g. SENG203-T): LAB101-L
+=== DECISION TRACE LAB101-L (2 h, 25 students, Year 1, Dr. Polat) ===
+  Mon 09:00-11:00 B201 -> valid, but skipped: SC-01 LAB101-L (Mon 09:00-11:00) would be before LAB101-T (Wed 09:00-11:00)
+  Mon 09:00-11:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Mon 10:00-12:00 B201 -> valid, but skipped: SC-01 LAB101-L (Mon 10:00-12:00) would be before LAB101-T (Wed 09:00-11:00)
+  Mon 10:00-12:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Mon 11:00-13:00 B201 -> valid, but skipped: SC-01 LAB101-L (Mon 11:00-13:00) would be before LAB101-T (Wed 09:00-11:00)
+  Mon 11:00-13:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Mon 12:00-14:00 B201 -> valid, but skipped: SC-01 LAB101-L (Mon 12:00-14:00) would be before LAB101-T (Wed 09:00-11:00)
+  Mon 12:00-14:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Mon 13:00-15:00 B201 -> valid, but skipped: SC-01 LAB101-L (Mon 13:00-15:00) would be before LAB101-T (Wed 09:00-11:00)
+  Mon 13:00-15:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Mon 14:00-16:00 B201 -> valid, but skipped: SC-01 LAB101-L (Mon 14:00-16:00) would be before LAB101-T (Wed 09:00-11:00)
+  Mon 14:00-16:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Mon 15:00-17:00 B201 -> valid, but skipped: SC-01 LAB101-L (Mon 15:00-17:00) would be before LAB101-T (Wed 09:00-11:00)
+  Mon 15:00-17:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Tue 09:00-11:00 B201 -> valid, but skipped: SC-01 LAB101-L (Tue 09:00-11:00) would be before LAB101-T (Wed 09:00-11:00)
+  Tue 09:00-11:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Tue 10:00-12:00 B201 -> valid, but skipped: SC-01 LAB101-L (Tue 10:00-12:00) would be before LAB101-T (Wed 09:00-11:00)
+  Tue 10:00-12:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Tue 11:00-13:00 B201 -> valid, but skipped: SC-01 LAB101-L (Tue 11:00-13:00) would be before LAB101-T (Wed 09:00-11:00)
+  Tue 11:00-13:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Tue 12:00-14:00 B201 -> valid, but skipped: SC-01 LAB101-L (Tue 12:00-14:00) would be before LAB101-T (Wed 09:00-11:00)
+  Tue 12:00-14:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Tue 13:00-15:00 B201 -> valid, but skipped: SC-01 LAB101-L (Tue 13:00-15:00) would be before LAB101-T (Wed 09:00-11:00)
+  Tue 13:00-15:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Tue 14:00-16:00 B201 -> valid, but skipped: SC-01 LAB101-L (Tue 14:00-16:00) would be before LAB101-T (Wed 09:00-11:00)
+  Tue 14:00-16:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Tue 15:00-17:00 B201 -> valid, but skipped: SC-01 LAB101-L (Tue 15:00-17:00) would be before LAB101-T (Wed 09:00-11:00)
+  Tue 15:00-17:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Wed 09:00-11:00 B201 -> HC-01 Dr. Polat already teaches LAB101-T (Wed 09:00-11:00)
+  Wed 09:00-11:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  Wed 10:00-12:00 B201 -> HC-01 Dr. Polat already teaches LAB101-T (Wed 09:00-11:00)
+  Wed 10:00-12:00 A101 -> HC-06 A101 is a Classroom; LAB101-L needs a Laboratory
+  ASSIGNED: LAB101-L Wed 11:00-13:00 B201 after 32 rejected or skipped candidates
+
+--------------------------------------------------
+Select an option: 3
+Year group (1-4): 1
+=== WEEKLY TIMETABLE - YEAR 1 ===
++-------------+----------------+----------------+----------------+----------------+----------------+
+| Time        | Monday         | Tuesday        | Wednesday      | Thursday       | Friday         |
++-------------+----------------+----------------+----------------+----------------+----------------+
+| 09:00-10:00 |                |                | LAB101-T A101  |                |                |
+| 10:00-11:00 |                |                | LAB101-T A101  |                |                |
+| 11:00-12:00 |                |                | LAB101-L B201  |                |                |
+| 12:00-13:00 |                |                | LAB101-L B201  |                |                |
+| 13:00-14:00 |                |                |                |                |                |
+| 14:00-15:00 |                |                |                |                |                |
+| 15:00-16:00 |                |                |                |                |                |
+| 16:00-17:00 |                |                |                |                |                |
++-------------+----------------+----------------+----------------+----------------+----------------+
+T = Theory, L = Laboratory
+
+Session details:
+  LAB101-T   Programming Lab Course               Dr. Polat    Wed 09:00-11:00 A101
+  LAB101-L   Programming Lab Course               Dr. Polat    Wed 11:00-13:00 B201
+
+--------------------------------------------------
+Select an option: 0
+Goodbye.

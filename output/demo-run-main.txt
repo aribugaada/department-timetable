@@ -1,0 +1,141 @@
+
+--------------------------------------------------
+Select an option: 1
+=== LOAD INPUT DATA ===
+Reading data/instructors.txt         5 instructors loaded, 0 skipped
+Reading data/rooms.csv               4 rooms loaded, 0 skipped
+Reading data/courses.csv             6 courses loaded (10 sessions), 2 skipped
+Reading data/constraints.txt         4 requests loaded (3 mandatory, 1 preferred), 1 ignored
+WARNINGS:
+  courses.csv, line 8: invalid value "three" for theory hours -> record skipped
+  courses.csv, line 9: instructor "I99" not found -> record skipped
+  constraints.txt, line 5: course "SENG599" not found -> request ignored
+Data loaded with 3 warning(s).
+
+--------------------------------------------------
+Select an option: 2
+=== AUTOMATIC TIMETABLE GENERATION ===
+Step 1/2: Processing fixed-time requests...
+  [OK]   SENG301-T  Wed 13:00-16:00 A101 (fixed by request)
+  [FAIL] SENG305-T  Fixed time Fri 09:00-12:00 violates HC-07: instructor Dr. Sahin is unavailable during Fri 09:00-12:00 (unavailable: Fri 09:00-17:00)
+Step 2/2: Scheduling remaining sessions...
+  [OK]   SENG101-T  Mon 09:00-12:00 A101 (after 3 rejected)
+  [FAIL] SENG101-L  HC-05: no laboratory with capacity >= 70
+  [OK]   SENG201-T  Tue 09:00-12:00 A101 (after 24 rejected, 3 skipped for preferences)
+  [FAIL] SENG201-L  HC-05: no laboratory with capacity >= 55
+  [OK]   SENG203-T  Mon 12:00-15:00 A102 (after 13 rejected)
+  [OK]   SENG203-L  Mon 15:00-17:00 B202 (after 26 rejected)
+  [OK]   SENG401-T  Mon 09:00-11:00 A102 (after 1 rejected)
+  [OK]   SENG401-L  Tue 09:00-11:00 B202 (after 4 rejected, 3 skipped for preferences) (special request: must use B202)
+--------------------------------------------------
+SUMMARY  Total sessions: 10 | Scheduled: 7 | Unscheduled: 3 | Soft warnings: 0
+--------------------------------------------------
+
+--------------------------------------------------
+Select an option: 3
+Year group (1-4): 2
+=== WEEKLY TIMETABLE - YEAR 2 ===
++-------------+----------------+----------------+----------------+----------------+----------------+
+| Time        | Monday         | Tuesday        | Wednesday      | Thursday       | Friday         |
++-------------+----------------+----------------+----------------+----------------+----------------+
+| 09:00-10:00 |                | SENG201-T A101 |                |                |                |
+| 10:00-11:00 |                | SENG201-T A101 |                |                |                |
+| 11:00-12:00 |                | SENG201-T A101 |                |                |                |
+| 12:00-13:00 | SENG203-T A102 |                |                |                |                |
+| 13:00-14:00 | SENG203-T A102 |                |                |                |                |
+| 14:00-15:00 | SENG203-T A102 |                |                |                |                |
+| 15:00-16:00 | SENG203-L B202 |                |                |                |                |
+| 16:00-17:00 | SENG203-L B202 |                |                |                |                |
++-------------+----------------+----------------+----------------+----------------+----------------+
+T = Theory, L = Laboratory
+
+Session details:
+  SENG203-T  Data Structures                      Dr. Kaya     Mon 12:00-15:00 A102
+  SENG203-L  Data Structures                      Dr. Kaya     Mon 15:00-17:00 B202
+  SENG201-T  Object-Oriented Programming          Dr. Demir    Tue 09:00-12:00 A101
+Not scheduled for Year 2: SENG201-L (2 h) -> see option 5
+
+--------------------------------------------------
+Select an option: 5
+=== UNSCHEDULED SESSIONS ===
+  #  Session    Year Hours Students Problem    Reason
+  1  SENG305-T  3    3     40       CONSTRAINT Fixed time Fri 09:00-12:00 violates HC-07: instructor Dr. Sahin is unavailable during Fri 09:00-12:00 (unavailable: Fri 09:00-17:00)
+  2  SENG101-L  1    2     70       NO ROOM    HC-05: no laboratory with capacity >= 70
+  3  SENG201-L  2    2     55       NO ROOM    HC-05: no laboratory with capacity >= 55
+  -> NO ROOM sessions can be solved with a classroom request (option 7).
+  -> CONSTRAINT sessions must be resolved by the coordinator (change the request or contact the instructor).
+
+=== SOFT-CONSTRAINT WARNINGS ===
+  None: every preference is met.
+
+--------------------------------------------------
+Select an option: 7
+=== CLASSROOM REQUEST ===
+Sessions without a suitable room:
+  1. SENG101-L (Year 1, 70 students, Laboratory, 2 h)
+  2. SENG201-L (Year 2, 55 students, Laboratory, 2 h)
+Select a session: 2
+Suggested time (year group and instructor both free): Tuesday 12:00-14:00
+
+------------------- EMAIL DRAFT -------------------
+Subject: Classroom Request - SENG201
+
+Dear Student Affairs Office,
+
+We are preparing the department course timetable for the upcoming semester.
+A suitable classroom could not be assigned for the following session:
+
+Course: SENG201 - Object-Oriented Programming (Laboratory)
+Number of Students: 55
+Required Room Type: Computer Laboratory
+Duration: 2 hours
+Preferred Time: Tuesday, 12:00-14:00
+
+We kindly request your assistance in identifying an available room
+that meets these requirements.
+
+Best regards,
+Department Timetable Coordinator
+---------------------------------------------------
+Save this email to a file? (y/n): y
+Saved to output/classroom_request_SENG201.txt
+
+--------------------------------------------------
+Select an option: 7
+=== CLASSROOM REQUEST ===
+Sessions without a suitable room:
+  1. SENG101-L (Year 1, 70 students, Laboratory, 2 h)
+  2. SENG201-L (Year 2, 55 students, Laboratory, 2 h)
+Select a session: 1
+Suggested time (year group and instructor both free): Tuesday 09:00-11:00
+
+------------------- EMAIL DRAFT -------------------
+Subject: Classroom Request - SENG101
+
+Dear Student Affairs Office,
+
+We are preparing the department course timetable for the upcoming semester.
+A suitable classroom could not be assigned for the following session:
+
+Course: SENG101 - Introduction to Software Engineering (Laboratory)
+Number of Students: 70
+Required Room Type: Computer Laboratory
+Duration: 2 hours
+Preferred Time: Tuesday, 09:00-11:00
+
+We kindly request your assistance in identifying an available room
+that meets these requirements.
+
+Best regards,
+Department Timetable Coordinator
+---------------------------------------------------
+Save this email to a file? (y/n): y
+Saved to output/classroom_request_SENG101.txt
+
+--------------------------------------------------
+Select an option: 8
+Saved to output/timetable.txt and output/timetable.csv
+
+--------------------------------------------------
+Select an option: 0
+Goodbye.

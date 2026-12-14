@@ -46,7 +46,7 @@ public class Main {
                 case 4 -> { if (ready()) System.out.print(printer.allSessions(scheduler.getTimetable())); }
                 case 5 -> viewUnscheduled();
                 case 6 -> modify();
-                case 7 -> System.out.println("Classroom request email: planned for Code v6.");
+                case 7 -> classroomRequest();
                 case 8 -> save();
                 case 9 -> traceSession();
                 case 0 -> System.out.println("Goodbye.");
@@ -134,7 +134,9 @@ public class Main {
             var file = Paths.get("output", "timetable.txt");
             printer.save(file, scheduler.getTimetable(), scheduler.getUnassigned(), scheduler.getSoftWarnings(),
                     scheduler.summaryLine());
-            System.out.println("Saved to " + file);
+            var csv = Paths.get("output", "timetable.csv");
+            printer.saveCsv(csv, scheduler.getTimetable());
+            System.out.println("Saved to " + file + " and " + csv);
         } catch (IOException e) {
             System.out.println("Could not save the timetable: " + e.getMessage());
         }
@@ -288,6 +290,57 @@ public class Main {
             System.out.println();
             System.out.print("Try another option? (y/n): ");
             if (!yes(readLine())) return;
+        }
+    }
+
+    // ------------------------------------------------------------------ option 7
+    private static void classroomRequest() {
+        if (!ready()) return;
+        System.out.println("=== CLASSROOM REQUEST ===");
+        List<Session> sessions = ClassroomRequest.noRoomSessions(scheduler.getUnassigned());
+        if (sessions.isEmpty()) {
+            System.out.println("No session is waiting for a room (no NO ROOM problems).");
+            return;
+        }
+        ClassroomRequest request = new ClassroomRequest();
+        System.out.println("Sessions without a suitable room:");
+        for (int i = 0; i < sessions.size(); i++) {
+            Session s = sessions.get(i);
+            System.out.println("  " + (i + 1) + ". " + s.getId() + " (Year " + s.getYear() + ", " + s.getStudents()
+                    + " students, " + s.getRequiredRoomType().getLabel() + ", " + s.getHours() + " h)");
+        }
+        System.out.print("Select a session: ");
+        int index;
+        try {
+            index = Integer.parseInt(readLine()) - 1;
+        } catch (NumberFormatException e) {
+            index = -1;
+        }
+        if (index < 0 || index >= sessions.size()) {
+            System.out.println("Please choose a number from the list.");
+            return;
+        }
+        Session s = sessions.get(index);
+        TimeSlot slot = request.suggestTime(s, scheduler.getTimetable());
+        if (slot == null) {
+            System.out.println("No time found when the year group and the instructor are both free.");
+        } else {
+            System.out.println("Suggested time (year group and instructor both free): "
+                    + TimeSlot.DAY_NAMES[slot.getDay()] + " " + TimeSlot.hourText(slot.getStartHour()) + "-"
+                    + TimeSlot.hourText(slot.getStartHour() + s.getHours()));
+        }
+        String email = request.emailDraft(s, slot);
+        System.out.println();
+        System.out.println("------------------- EMAIL DRAFT -------------------");
+        System.out.print(email);
+        System.out.println("---------------------------------------------------");
+        System.out.print("Save this email to a file? (y/n): ");
+        if (yes(readLine())) {
+            try {
+                System.out.println("Saved to " + request.save(s, email));
+            } catch (IOException e) {
+                System.out.println("Could not save the email: " + e.getMessage());
+            }
         }
     }
 

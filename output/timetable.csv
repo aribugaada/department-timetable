@@ -1,8 +1,8 @@
-session,course,title,year,type,instructor,day,start,end,room
-SENG101-T,SENG101,Introduction to Software Engineering,1,THEORY,Dr. Kaya,Mon,09:00,12:00,A101
-SENG401-T,SENG401,Software Project Management,4,THEORY,Dr. Aksoy,Mon,09:00,11:00,A102
-SENG401-L,SENG401,Software Project Management,4,LAB,Dr. Aksoy,Mon,11:00,13:00,B202
-SENG201-T,SENG201,Object-Oriented Programming,2,THEORY,Dr. Demir,Mon,12:00,15:00,A101
-SENG203-L,SENG203,Data Structures,2,LAB,Dr. Kaya,Mon,15:00,17:00,B202
-SENG203-T,SENG203,Data Structures,2,THEORY,Dr. Kaya,Tue,09:00,12:00,A102
-SENG301-T,SENG301,Software Architecture,3,THEORY,Dr. Yildiz,Wed,13:00,16:00,A101
+session,course,title,type,year,instructor,day,start,end,room,students
+SENG101-T,SENG101,Introduction to Software Engineering,Theory,1,Dr. Kaya,Monday,09:00,12:00,A101,70
+SENG401-T,SENG401,Software Project Management,Theory,4,Dr. Aksoy,Monday,09:00,11:00,A102,30
+SENG203-T,SENG203,Data Structures,Theory,2,Dr. Kaya,Monday,12:00,15:00,A102,38
+SENG203-L,SENG203,Data Structures,Laboratory,2,Dr. Kaya,Monday,15:00,17:00,B202,38
+SENG201-T,SENG201,Object-Oriented Programming,Theory,2,Dr. Demir,Tuesday,09:00,12:00,A101,55
+SENG401-L,SENG401,Software Project Management,Laboratory,4,Dr. Aksoy,Tuesday,09:00,11:00,B202,30
+SENG301-T,SENG301,Software Architecture,Theory,3,Dr. Yildiz,Wednesday,13:00,16:00,A101,45

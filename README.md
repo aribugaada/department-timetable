@@ -2,8 +2,12 @@
 
 | Member | GitHub |
 |---|---|
-| [Name Surname] | [username] |
-| [Name Surname] | [username] |
+| Selin Karaceroğlu | seliinkraca1 |
+| Ada Arıbuğa | aribugaada |
+
+A console application that reads course, instructor, room and special-request files, generates a weekly
+timetable that satisfies every hard constraint, warns about broken preferences, lets the coordinator
+change the timetable by hand and drafts classroom request emails.
 
 ## Requirements
 JDK 21 or 25. No external libraries.
@@ -12,32 +16,43 @@ JDK 21 or 25. No external libraries.
 
 ```
 javac -d out src/*.java
-java -cp out Main            # uses the data/ folder
-java -cp out Main data/checks # second dataset: shows a session that exhausts every candidate
+java -cp out Main                 # sample data in data/
+java -cp out Main data/checks     # any other data folder
 ```
 
-Add `--echo` when piping input from a file, so the typed choices appear in the saved output:
+## Menu
+| Option | What it does |
+|---|---|
+| 1 | Load the four input files and show counts and warnings |
+| 2 | Generate the timetable: fixed-time requests first, then the other sessions; `[WARN]` lines for soft constraints |
+| 3 | Weekly grid of one year group (enter 1–4) |
+| 4 | All scheduled sessions |
+| 5 | Unscheduled sessions (NO ROOM, CONSTRAINT, REMOVED) and soft-constraint warnings |
+| 6 | Move, remove or place a session by hand; hard constraints reject, soft constraints warn |
+| 7 | Classroom request email for a NO ROOM session, saved to `output/classroom_request_<course>.txt` |
+| 8 | Save `output/timetable.txt` and `output/timetable.csv` |
+| 9 | Decision trace of one session: every rejected or skipped candidate and the rule behind it |
 
-```
-printf '1\n2\n3\n2\n5\n0\n' | java -cp out Main --echo > output/demo-run.txt
-```
-
-## Demo steps (Code v4)
-1. Option **1** loads `data/instructors.txt`, `data/rooms.csv`, `data/courses.csv`, `data/constraints.txt` and prints counts and warnings.
-2. Option **2** generates the timetable (fixed-time requests first, then the remaining sessions).
-3. Option **3** shows the weekly grid of a year group (enter 1–4).
-4. Option **4** lists all scheduled sessions; option **5** lists unscheduled sessions with problem type and reason.
-5. Option **9** prints the decision trace of one session (every rejected candidate and the rule that rejected it).
-6. Option **8** saves everything to `output/timetable.txt`.
-
-Options 6 (modify an assignment) and 7 (classroom request email) are planned for Code v5 and v6.
+## Constraints
+- Hard (never broken): HC-01 instructor, HC-02 room, HC-03 year group, HC-04 working hours, HC-05 capacity,
+  HC-06 room type, HC-07 instructor availability, HC-08 fixed time, HC-09 room availability, mandatory required room.
+- Soft (warning only): SC-01 theory before laboratory, SC-02 instructor preferred times, SC-03 no gaps,
+  preferred time or room requests. SC-04 always holds because every block is placed in one piece.
 
 ## Input formats
 | File | Format | Fields |
 |---|---|---|
 | `courses.csv` | CSV | code,title,year,instructorId,theoryHours,labHours,students |
 | `rooms.csv` | CSV | id,type,capacity,unavailable periods (`Day HH-HH` separated by `\|`) |
-| `instructors.txt` | Text, `;`-separated | id;name;unavailable periods (`Day HH-HH`, comma-separated);preferred times |
-| `constraints.txt` | Text, `;`-separated | course;T or L;FIXED_TIME or REQUIRED_ROOM;value;MANDATORY or PREFERRED |
+| `instructors.txt` | Text, `;`-separated | id;name;unavailable periods;preferred times (e.g. `Mon-Fri 09-12`) |
+| `constraints.txt` | Text, `;`-separated | course;T or L;FIXED_TIME, REQUIRED_ROOM or LAB_BEFORE_THEORY;value;MANDATORY or PREFERRED |
 
 Lines starting with `#` are comments. Faulty records are skipped with a warning that names the file and line.
+
+## Algorithm limits
+The search is first-fit without backtracking: sessions are placed one by one in file order and never moved
+later. A session can therefore stay unscheduled even when another arrangement of the earlier sessions would
+have made room for it.
+
+## Tests
+The 14 manual test scenarios, their data and inputs are described in `tests/README.md`; outputs are in `output/tests/`.

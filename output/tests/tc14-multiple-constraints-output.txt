@@ -1,0 +1,75 @@
+
+--------------------------------------------------
+Select an option: 1
+=== LOAD INPUT DATA ===
+Reading data/tests/tc14-multi/instructors.txt  5 instructors loaded, 0 skipped
+Reading data/tests/tc14-multi/rooms.csv  5 rooms loaded, 0 skipped
+Reading data/tests/tc14-multi/courses.csv  8 courses loaded (13 sessions), 0 skipped
+Reading data/tests/tc14-multi/constraints.txt  6 requests loaded (4 mandatory, 2 preferred), 0 ignored
+Data loaded with 0 warning(s).
+
+--------------------------------------------------
+Select an option: 2
+=== AUTOMATIC TIMETABLE GENERATION ===
+Step 1/2: Processing fixed-time requests...
+  [FAIL] M101-T     Fixed time Tue 13:00-16:00 violates HC-09: A101 is unavailable during Tue 13:00-16:00
+  [OK]   M202-T     Mon 13:00-16:00 A103 (fixed by request)
+  [WARN] M202-T     SC-02 M202-T placed on Mon 13:00-16:00; Dr. Acar prefers Mon-Thu 09:00-12:00
+Step 2/2: Scheduling remaining sessions...
+  [OK]   M102-T     Mon 09:00-12:00 A102 (after 2 rejected)
+  [OK]   M102-L     Tue 09:00-11:00 B202 (after 34 rejected, 4 skipped for preferences)
+  [OK]   M103-T     Mon 12:00-14:00 A102 (after 17 rejected)
+  [OK]   M103-L     Mon 14:00-16:00 B202 (after 28 rejected)
+  [OK]   M201-T     Wed 09:00-12:00 A103 (after 52 rejected, 8 skipped for preferences)
+  [OK]   M201-L     Thu 09:00-11:00 B201 (after 88 rejected, 18 skipped for preferences)
+  [OK]   M301-T     Mon 12:00-14:00 A101 (after 19 rejected)
+  [OK]   M301-L     Tue 11:00-13:00 B202 (after 9 rejected) (special request: must use B202)
+  [OK]   M302-T     Mon 09:00-12:00 A103
+  [OK]   M302-L     Tue 09:00-11:00 B201 (after 36 rejected)
+  [OK]   M401-T     Thu 09:00-11:00 A102 (after 76 rejected, 31 skipped for preferences)
+--------------------------------------------------
+SUMMARY  Total sessions: 13 | Scheduled: 12 | Unscheduled: 1 | Soft warnings: 1
+--------------------------------------------------
+
+--------------------------------------------------
+Select an option: 3
+Year group (1-4): 1
+=== WEEKLY TIMETABLE - YEAR 1 ===
++-------------+----------------+----------------+----------------+----------------+----------------+
+| Time        | Monday         | Tuesday        | Wednesday      | Thursday       | Friday         |
++-------------+----------------+----------------+----------------+----------------+----------------+
+| 09:00-10:00 | M102-T A102    | M102-L B202    |                |                |                |
+| 10:00-11:00 | M102-T A102    | M102-L B202    |                |                |                |
+| 11:00-12:00 | M102-T A102    |                |                |                |                |
+| 12:00-13:00 | M103-T A102    |                |                |                |                |
+| 13:00-14:00 | M103-T A102    |                |                |                |                |
+| 14:00-15:00 | M103-L B202    |                |                |                |                |
+| 15:00-16:00 | M103-L B202    |                |                |                |                |
+| 16:00-17:00 |                |                |                |                |                |
++-------------+----------------+----------------+----------------+----------------+----------------+
+T = Theory, L = Laboratory
+
+Session details:
+  M102-T     Programming I                        Dr. Koc      Mon 09:00-12:00 A102
+  M103-T     Physics                              Dr. Sen      Mon 12:00-14:00 A102
+  M103-L     Physics                              Dr. Sen      Mon 14:00-16:00 B202
+  M102-L     Programming I                        Dr. Koc      Tue 09:00-11:00 B202
+Not scheduled for Year 1: M101-T (3 h) -> see option 5
+
+--------------------------------------------------
+Select an option: 5
+=== UNSCHEDULED SESSIONS ===
+  #  Session    Year Hours Students Problem    Reason
+  1  M101-T     1    3     60       CONSTRAINT Fixed time Tue 13:00-16:00 violates HC-09: A101 is unavailable during Tue 13:00-16:00
+  -> CONSTRAINT sessions must be resolved by the coordinator (change the request or contact the instructor).
+
+=== SOFT-CONSTRAINT WARNINGS ===
+  - SC-02 M202-T placed on Mon 13:00-16:00; Dr. Acar prefers Mon-Thu 09:00-12:00
+
+--------------------------------------------------
+Select an option: 8
+Saved to output/timetable.txt and output/timetable.csv
+
+--------------------------------------------------
+Select an option: 0
+Goodbye.

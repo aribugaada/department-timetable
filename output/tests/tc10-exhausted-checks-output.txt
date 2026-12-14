@@ -1,0 +1,130 @@
+
+--------------------------------------------------
+Select an option: 1
+=== LOAD INPUT DATA ===
+Reading data/checks/instructors.txt  2 instructors loaded, 0 skipped
+Reading data/checks/rooms.csv        3 rooms loaded, 0 skipped
+Reading data/checks/courses.csv      2 courses loaded (2 sessions), 0 skipped
+Reading data/checks/constraints.txt  1 requests loaded (1 mandatory, 0 preferred), 0 ignored
+Data loaded with 0 warning(s).
+
+--------------------------------------------------
+Select an option: 2
+=== AUTOMATIC TIMETABLE GENERATION ===
+Step 1/2: Processing fixed-time requests...
+  [OK]   CHK102-T   Fri 09:00-12:00 A102 (fixed by request)
+Step 2/2: Scheduling remaining sessions...
+  [FAIL] CHK101-T   All 90 candidates rejected: HC-07 x58, HC-06 x30, HC-02 x1, HC-03 x1
+--------------------------------------------------
+SUMMARY  Total sessions: 2 | Scheduled: 1 | Unscheduled: 1 | Soft warnings: 0
+--------------------------------------------------
+
+--------------------------------------------------
+Select an option: 9
+Session ID (e.g. SENG203-T): CHK101-T
+=== DECISION TRACE CHK101-T (3 h, 25 students, Year 1, Dr. Arslan) ===
+  Mon 09:00-12:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Mon 09:00-12:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Mon 09:00-12:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 09:00-12:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Mon 09:00-12:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 10:00-13:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Mon 10:00-13:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Mon 10:00-13:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 10:00-13:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Mon 10:00-13:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 11:00-14:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Mon 11:00-14:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Mon 11:00-14:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 11:00-14:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Mon 11:00-14:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 12:00-15:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Mon 12:00-15:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Mon 12:00-15:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 12:00-15:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Mon 12:00-15:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 13:00-16:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Mon 13:00-16:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Mon 13:00-16:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 13:00-16:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Mon 13:00-16:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 14:00-17:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Mon 14:00-17:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Mon 14:00-17:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Mon 14:00-17:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Mon 14:00-17:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 09:00-12:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Tue 09:00-12:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Tue 09:00-12:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 09:00-12:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Tue 09:00-12:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 10:00-13:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Tue 10:00-13:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Tue 10:00-13:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 10:00-13:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Tue 10:00-13:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 11:00-14:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Tue 11:00-14:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Tue 11:00-14:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 11:00-14:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Tue 11:00-14:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 12:00-15:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Tue 12:00-15:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Tue 12:00-15:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 12:00-15:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Tue 12:00-15:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 13:00-16:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Tue 13:00-16:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Tue 13:00-16:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 13:00-16:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Tue 13:00-16:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 14:00-17:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Tue 14:00-17:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Tue 14:00-17:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Tue 14:00-17:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Tue 14:00-17:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 09:00-12:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Wed 09:00-12:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Wed 09:00-12:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 09:00-12:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Wed 09:00-12:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 10:00-13:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Wed 10:00-13:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Wed 10:00-13:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 10:00-13:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Wed 10:00-13:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 11:00-14:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Wed 11:00-14:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Wed 11:00-14:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 11:00-14:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Wed 11:00-14:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 12:00-15:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Wed 12:00-15:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Wed 12:00-15:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 12:00-15:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Wed 12:00-15:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 13:00-16:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Wed 13:00-16:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Wed 13:00-16:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 13:00-16:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Wed 13:00-16:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 14:00-17:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Wed 14:00-17:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Wed 14:00-17:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Wed 14:00-17:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Wed 14:00-17:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 09:00-12:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Thu 09:00-12:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Thu 09:00-12:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 09:00-12:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Thu 09:00-12:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 10:00-13:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Thu 10:00-13:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Thu 10:00-13:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 10:00-13:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Thu 10:00-13:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 11:00-14:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Thu 11:00-14:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Thu 11:00-14:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 11:00-14:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Thu 11:00-14:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 12:00-15:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Thu 12:00-15:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Thu 12:00-15:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 12:00-15:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Thu 12:00-15:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 13:00-16:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Thu 13:00-16:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Thu 13:00-16:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 13:00-16:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Thu 13:00-16:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 14:00-17:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Thu 14:00-17:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Thu 14:00-17:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Thu 14:00-17:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Thu 14:00-17:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Fri 09:00-12:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Fri 09:00-12:00 A102 -> HC-02 A102 is used by CHK102-T (Fri 09:00-12:00)
+  Fri 09:00-12:00 A101 -> HC-03 Year 1 already has CHK102-T (Fri 09:00-12:00)
+  Fri 10:00-13:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Fri 10:00-13:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Fri 10:00-13:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Fri 10:00-13:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Fri 10:00-13:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Fri 11:00-14:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Fri 11:00-14:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Fri 11:00-14:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Fri 11:00-14:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Fri 11:00-14:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Fri 12:00-15:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Fri 12:00-15:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Fri 12:00-15:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Fri 12:00-15:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Fri 12:00-15:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Fri 13:00-16:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Fri 13:00-16:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Fri 13:00-16:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Fri 13:00-16:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Fri 13:00-16:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Fri 14:00-17:00 B201 -> HC-06 B201 is a Laboratory; CHK101-T needs a Classroom
+  Fri 14:00-17:00 A102 -> HC-07 instructor Dr. Arslan is unavailable during Fri 14:00-17:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  Fri 14:00-17:00 A101 -> HC-07 instructor Dr. Arslan is unavailable during Fri 14:00-17:00 (unavailable: Mon 09:00-17:00, Tue 09:00-17:00, Wed 09:00-17:00, Thu 09:00-17:00, Fri 12:00-17:00)
+  UNASSIGNED (CONSTRAINT): All 90 candidates rejected: HC-07 x58, HC-06 x30, HC-02 x1, HC-03 x1
+
+--------------------------------------------------
+Select an option: 5
+=== UNSCHEDULED SESSIONS ===
+  #  Session    Year Hours Students Problem    Reason
+  1  CHK101-T   1    3     25       CONSTRAINT All 90 candidates rejected: HC-07 x58, HC-06 x30, HC-02 x1, HC-03 x1
+  -> CONSTRAINT sessions must be resolved by the coordinator (change the request or contact the instructor).
+
+=== SOFT-CONSTRAINT WARNINGS ===
+  None: every preference is met.
+
+--------------------------------------------------
+Select an option: 0
+Goodbye.

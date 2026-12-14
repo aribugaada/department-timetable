@@ -1,0 +1,58 @@
+
+--------------------------------------------------
+Select an option: 1
+=== LOAD INPUT DATA ===
+Reading data/instructors.txt         5 instructors loaded, 0 skipped
+Reading data/rooms.csv               4 rooms loaded, 0 skipped
+Reading data/courses.csv             6 courses loaded (10 sessions), 2 skipped
+Reading data/constraints.txt         4 requests loaded (3 mandatory, 1 preferred), 1 ignored
+WARNINGS:
+  courses.csv, line 8: invalid value "three" for theory hours -> record skipped
+  courses.csv, line 9: instructor "I99" not found -> record skipped
+  constraints.txt, line 5: course "SENG599" not found -> request ignored
+Data loaded with 3 warning(s).
+
+--------------------------------------------------
+Select an option: 2
+=== AUTOMATIC TIMETABLE GENERATION ===
+Step 1/2: Processing fixed-time requests...
+  [OK]   SENG301-T  Wed 13:00-16:00 A101 (fixed by request)
+  [FAIL] SENG305-T  Fixed time Fri 09:00-12:00 violates HC-07: instructor Dr. Sahin is unavailable during Fri 09:00-12:00 (unavailable: Fri 09:00-17:00)
+Step 2/2: Scheduling remaining sessions...
+  [OK]   SENG101-T  Mon 09:00-12:00 A101 (after 3 rejected)
+  [FAIL] SENG101-L  HC-05: no laboratory with capacity >= 70
+  [OK]   SENG201-T  Tue 09:00-12:00 A101 (after 24 rejected, 3 skipped for preferences)
+  [FAIL] SENG201-L  HC-05: no laboratory with capacity >= 55
+  [OK]   SENG203-T  Mon 12:00-15:00 A102 (after 13 rejected)
+  [OK]   SENG203-L  Mon 15:00-17:00 B202 (after 26 rejected)
+  [OK]   SENG401-T  Mon 09:00-11:00 A102 (after 1 rejected)
+  [OK]   SENG401-L  Tue 09:00-11:00 B202 (after 4 rejected, 3 skipped for preferences) (special request: must use B202)
+--------------------------------------------------
+SUMMARY  Total sessions: 10 | Scheduled: 7 | Unscheduled: 3 | Soft warnings: 0
+--------------------------------------------------
+
+--------------------------------------------------
+Select an option: 3
+Year group (1-4): 1
+=== WEEKLY TIMETABLE - YEAR 1 ===
++-------------+----------------+----------------+----------------+----------------+----------------+
+| Time        | Monday         | Tuesday        | Wednesday      | Thursday       | Friday         |
++-------------+----------------+----------------+----------------+----------------+----------------+
+| 09:00-10:00 | SENG101-T A101 |                |                |                |                |
+| 10:00-11:00 | SENG101-T A101 |                |                |                |                |
+| 11:00-12:00 | SENG101-T A101 |                |                |                |                |
+| 12:00-13:00 |                |                |                |                |                |
+| 13:00-14:00 |                |                |                |                |                |
+| 14:00-15:00 |                |                |                |                |                |
+| 15:00-16:00 |                |                |                |                |                |
+| 16:00-17:00 |                |                |                |                |                |
++-------------+----------------+----------------+----------------+----------------+----------------+
+T = Theory, L = Laboratory
+
+Session details:
+  SENG101-T  Introduction to Software Engineering Dr. Kaya     Mon 09:00-12:00 A101
+Not scheduled for Year 1: SENG101-L (2 h) -> see option 5
+
+--------------------------------------------------
+Select an option: 0
+Goodbye.
