@@ -15,6 +15,15 @@ public class Timetable {
         return assignments.removeIf(a -> a.getSession() == session);
     }
 
+    /** A copy of this timetable without the given session (used to check a session against the others). */
+    public Timetable without(Session session) {
+        Timetable copy = new Timetable();
+        for (Assignment a : assignments) {
+            if (a.getSession() != session) copy.assign(a);
+        }
+        return copy;
+    }
+
     public List<Assignment> getAssignments() { return Collections.unmodifiableList(assignments); }
 
     public Assignment find(Session session) {

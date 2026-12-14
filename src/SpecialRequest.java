@@ -1,6 +1,11 @@
-/** One line of constraints.txt: a fixed time or a required room for a course session. */
+/**
+ * One line of constraints.txt.
+ *   FIXED_TIME         value "Day HH"   mandatory: HC-08; preferred: tried first, warning otherwise
+ *   REQUIRED_ROOM      value room id    mandatory: only that room; preferred: tried first, warning otherwise
+ *   LAB_BEFORE_THEORY  value "-"        the laboratory may exceptionally precede theory (SC-01 off)
+ */
 public class SpecialRequest {
-    public enum Kind { FIXED_TIME, REQUIRED_ROOM }
+    public enum Kind { FIXED_TIME, REQUIRED_ROOM, LAB_BEFORE_THEORY }
 
     private final Session session;
     private final Kind kind;

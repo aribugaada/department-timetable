@@ -18,6 +18,11 @@ public class Assignment {
     public int getEndHour() { return startHour + session.getHours(); }
     public Room getRoom() { return room; }
 
+    /** Text such as "Tue 09:00-12:00". */
+    public String rangeText() {
+        return TimeSlot.rangeText(day, startHour, session.getHours());
+    }
+
     public boolean covers(int d, int hour) {
         return d == day && hour >= startHour && hour < getEndHour();
     }

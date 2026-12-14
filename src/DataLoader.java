@@ -9,10 +9,11 @@ import java.util.List;
 
 /**
  * Reads the four input files and builds Instructor, Room, Course/Session and SpecialRequest objects.
- *   instructors.txt  semicolon-separated text: id;name;unavailable;preferred
+ *   instructors.txt  semicolon-separated text: id;name;unavailable;preferred (e.g. Mon-Fri 09-12)
  *   rooms.csv        CSV: id,type,capacity,unavailable
  *   courses.csv      CSV: code,title,year,instructorId,theoryHours,labHours,students
  *   constraints.txt  semicolon-separated text: course;session;requestType;value;priority
+ *                    requestType: FIXED_TIME, REQUIRED_ROOM or LAB_BEFORE_THEORY
  * A faulty record is skipped with a warning (file, line, problem); the program never stops on bad input.
  * Instructors and rooms are read before courses and requests because those refer to them.
  */
@@ -175,12 +176,24 @@ public class DataLoader {
                 if (kindText.equals("FIXED_TIME")) {
                     kind = SpecialRequest.Kind.FIXED_TIME;
                     TimeSlot slot = TimeSlot.parse(value);
+                    if (slot.getStartHour() + session.getHours() > TimeSlot.LAST_HOUR) {
+                        throw new IllegalArgumentException(session.getId() + " (" + session.getHours()
+                                + " h) cannot start at " + slot + " and finish by 17:00");
+                    }
                     if (isMandatory) session.setFixedStart(slot);
+                    else session.setPreferredStart(slot);
                 } else if (kindText.equals("REQUIRED_ROOM")) {
                     kind = SpecialRequest.Kind.REQUIRED_ROOM;
                     Room room = data.getRooms().get(value);
                     if (room == null) throw new IllegalArgumentException("room \"" + value + "\" not found");
                     if (isMandatory) session.setRequiredRoom(room);
+                    else session.setPreferredRoom(room);
+                } else if (kindText.equals("LAB_BEFORE_THEORY")) {
+                    kind = SpecialRequest.Kind.LAB_BEFORE_THEORY;
+                    if (course.getSession(SessionType.LAB) == null || course.getSession(SessionType.THEORY) == null) {
+                        throw new IllegalArgumentException(course.getCode() + " needs both theory and lab for LAB_BEFORE_THEORY");
+                    }
+                    course.getSession(SessionType.LAB).setLabMayPrecedeTheory(true);
                 } else {
                     throw new IllegalArgumentException("unknown request type \"" + f[2].trim() + "\"");
                 }
