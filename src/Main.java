@@ -44,8 +44,8 @@ public class Main {
                 case 2 -> generate();
                 case 3 -> viewYear();
                 case 4 -> { if (ready()) System.out.print(printer.allSessions(scheduler.getTimetable())); }
-                case 5 -> { if (ready()) System.out.print(printer.unscheduled(scheduler.getUnassigned())); }
-                case 6 -> System.out.println("Modify / remove an assignment: planned for Code v5.");
+                case 5 -> viewUnscheduled();
+                case 6 -> modify();
                 case 7 -> System.out.println("Classroom request email: planned for Code v6.");
                 case 8 -> save();
                 case 9 -> traceSession();
@@ -132,7 +132,8 @@ public class Main {
         if (!ready()) return;
         try {
             var file = Paths.get("output", "timetable.txt");
-            printer.save(file, scheduler.getTimetable(), scheduler.getUnassigned(), scheduler.summaryLine());
+            printer.save(file, scheduler.getTimetable(), scheduler.getUnassigned(), scheduler.getSoftWarnings(),
+                    scheduler.summaryLine());
             System.out.println("Saved to " + file);
         } catch (IOException e) {
             System.out.println("Could not save the timetable: " + e.getMessage());
@@ -148,10 +149,10 @@ public class Main {
                 System.out.println("=== DECISION TRACE " + id + " (" + s.getHours() + " h, " + s.getStudents()
                         + " students, Year " + s.getYear() + ", " + s.getInstructor().getName() + ") ===");
                 List<String> rejected = scheduler.getTrace(s);
-                for (String r : rejected) System.out.println("  rejected: " + r);
+                for (String r : rejected) System.out.println("  " + r);
                 Assignment a = scheduler.getTimetable().find(s);
                 if (a != null) {
-                    System.out.println("  ASSIGNED: " + a + " after " + rejected.size() + " rejected candidates");
+                    System.out.println("  ASSIGNED: " + a + " after " + rejected.size() + " rejected or skipped candidates");
                 } else {
                     for (UnassignedSession u : scheduler.getUnassigned()) {
                         if (u.getSession() == s) System.out.println("  UNASSIGNED (" + u.problemLabel() + "): " + u.getReason());
@@ -161,5 +162,146 @@ public class Main {
             }
         }
         System.out.println("Session " + id + " not found.");
+    }
+
+    // ------------------------------------------------------------------ option 5
+    private static void viewUnscheduled() {
+        if (!ready()) return;
+        System.out.print(printer.unscheduled(scheduler.getUnassigned()));
+        System.out.println();
+        System.out.print(printer.softWarnings(scheduler.getSoftWarnings()));
+    }
+
+    // ------------------------------------------------------------------ option 6
+    private static void modify() {
+        if (!ready()) return;
+        TimetableEditor editor = new TimetableEditor(scheduler.getTimetable(), scheduler.getUnassigned());
+        System.out.println("=== MODIFY AN ASSIGNMENT ===");
+        System.out.println("1. Move an assignment");
+        System.out.println("2. Remove an assignment");
+        System.out.println("3. Place an unscheduled session");
+        System.out.println("0. Back");
+        System.out.print("Choice: ");
+        String choice = readLine();
+        switch (choice) {
+            case "1" -> moveAssignment(editor);
+            case "2" -> removeAssignment(editor);
+            case "3" -> placeUnscheduled(editor);
+            case "0" -> { }
+            default -> System.out.println("Unknown choice: " + choice);
+        }
+    }
+
+    private static void moveAssignment(TimetableEditor editor) {
+        System.out.print("Session to modify: ");
+        Session s = findSession(readLine());
+        if (s == null) return;
+        Assignment current = scheduler.getTimetable().find(s);
+        if (current == null) {
+            System.out.println(s.getId() + " is not in the timetable; use \"Place an unscheduled session\".");
+            return;
+        }
+        System.out.println("Current assignment: " + current.rangeText() + ", " + current.getRoom().getId());
+        askAndApply(editor, s, "The current assignment is kept.");
+    }
+
+    private static void removeAssignment(TimetableEditor editor) {
+        System.out.print("Session to remove: ");
+        Session s = findSession(readLine());
+        if (s == null) return;
+        Assignment current = scheduler.getTimetable().find(s);
+        if (current == null) {
+            System.out.println(s.getId() + " is not in the timetable.");
+            return;
+        }
+        System.out.print("Remove " + current + "? (y/n): ");
+        if (yes(readLine())) {
+            editor.remove(s);
+            System.out.println("Removed. " + s.getId() + " is now listed under option 5 as REMOVED.");
+        } else {
+            System.out.println("Nothing changed.");
+        }
+    }
+
+    private static void placeUnscheduled(TimetableEditor editor) {
+        List<UnassignedSession> list = scheduler.getUnassigned();
+        if (list.isEmpty()) {
+            System.out.println("There are no unscheduled sessions.");
+            return;
+        }
+        System.out.println("Unscheduled sessions:");
+        for (UnassignedSession u : list) {
+            System.out.println("  " + u.getSession().getId() + " (" + u.problemLabel() + ")");
+        }
+        System.out.print("Session to place: ");
+        Session s = findSession(readLine());
+        if (s == null) return;
+        if (scheduler.getTimetable().find(s) != null) {
+            System.out.println(s.getId() + " is already in the timetable; use \"Move an assignment\".");
+            return;
+        }
+        askAndApply(editor, s, "The session stays unscheduled.");
+    }
+
+    /** Asks for day, start and room until a change is applied or the coordinator stops (Screen 6). */
+    private static void askAndApply(TimetableEditor editor, Session s, String keptMessage) {
+        while (true) {
+            System.out.print("New day (Mon-Fri): ");
+            int day = TimeSlot.parseDay(readLine());
+            System.out.print("New start time   : ");
+            String startText = readLine();
+            System.out.print("New room         : ");
+            Room room = data.getRooms().get(readLine().toUpperCase());
+            int start;
+            try {
+                start = TimeSlot.parseHour(startText);
+            } catch (IllegalArgumentException e) {
+                start = -1;
+            }
+            if (day < 0 || start < 0 || room == null) {
+                System.out.println("Invalid input: " + (day < 0 ? "day must be Mon-Fri. " : "")
+                        + (start < 0 ? "start must be an hour 09-16. " : "") + (room == null ? "room not found." : ""));
+            } else {
+                System.out.println();
+                System.out.println("Checking hard constraints...");
+                TimetableEditor.Check check = editor.check(s, day, start, room);
+                if (!check.isAllowed()) {
+                    System.out.println("  [X] " + check.getHard());
+                    System.out.println("Modification REJECTED. " + keptMessage);
+                } else {
+                    System.out.println("  [OK] All hard constraints satisfied.");
+                    boolean apply = true;
+                    if (!check.getSoft().isEmpty()) {
+                        for (Violation v : check.getSoft()) System.out.println("  [!] " + v);
+                        System.out.print("Apply the change anyway? (y/n): ");
+                        apply = yes(readLine());
+                    }
+                    if (apply) {
+                        Assignment a = editor.apply(s, day, start, room);
+                        System.out.println();
+                        System.out.println("Assignment updated: " + s.getId() + " -> " + a.rangeText() + ", " + room.getId());
+                        return;
+                    }
+                    System.out.println("Change not applied. " + keptMessage);
+                }
+            }
+            System.out.println();
+            System.out.print("Try another option? (y/n): ");
+            if (!yes(readLine())) return;
+        }
+    }
+
+    // ------------------------------------------------------------------ helpers
+    private static Session findSession(String id) {
+        String wanted = id.trim().toUpperCase();
+        for (Session s : data.getSessions()) {
+            if (s.getId().equals(wanted)) return s;
+        }
+        System.out.println("Session \"" + id + "\" not found. Use an ID such as SENG203-L.");
+        return null;
+    }
+
+    private static boolean yes(String answer) {
+        return answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("yes");
     }
 }

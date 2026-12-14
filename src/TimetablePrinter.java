@@ -65,25 +65,62 @@ public class TimetablePrinter {
         sb.append(String.format("  %-2s %-10s %-4s %-5s %-8s %-10s %s%n", "#", "Session", "Year", "Hours", "Students", "Problem", "Reason"));
         int i = 1;
         int noRoom = 0;
+        int removed = 0;
         for (UnassignedSession u : unassigned) {
             Session s = u.getSession();
             sb.append(String.format("  %-2d %-10s %-4d %-5d %-8d %-10s %s%n", i++, s.getId(), s.getYear(),
                     s.getHours(), s.getStudents(), u.problemLabel(), u.getReason()));
             if (u.getProblemType() == UnassignedSession.ProblemType.NO_ROOM) noRoom++;
+            if (u.getProblemType() == UnassignedSession.ProblemType.REMOVED) removed++;
         }
-        if (noRoom > 0) sb.append("  -> NO ROOM sessions can be solved with a classroom request (Code v6).\n");
-        if (noRoom < unassigned.size()) sb.append("  -> CONSTRAINT sessions must be resolved by the coordinator.\n");
+        if (noRoom > 0) sb.append("  -> NO ROOM sessions can be solved with a classroom request (option 7).\n");
+        if (noRoom + removed < unassigned.size()) {
+            sb.append("  -> CONSTRAINT sessions must be resolved by the coordinator (change the request or contact the instructor).\n");
+        }
+        if (removed > 0) sb.append("  -> REMOVED sessions can be placed again with option 6.\n");
         return sb.toString();
     }
 
-    public void save(Path file, Timetable t, List<UnassignedSession> unassigned, String summary) throws IOException {
+    /** Soft-constraint warnings of the current timetable (Screen 5). */
+    public String softWarnings(List<String> warnings) {
+        StringBuilder sb = new StringBuilder("=== SOFT-CONSTRAINT WARNINGS ===\n");
+        if (warnings.isEmpty()) return sb.append("  None: every preference is met.\n").toString();
+        for (String w : warnings) sb.append("  - ").append(w).append('\n');
+        return sb.toString();
+    }
+
+    public void save(Path file, Timetable t, List<UnassignedSession> unassigned, List<String> warnings,
+                     String summary) throws IOException {
         Files.createDirectories(file.getParent());
         try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(file))) {
             for (int y = 1; y <= 4; y++) out.println(yearGrid(t, unassigned, y));
             out.println(allSessions(t));
             out.println(unscheduled(unassigned));
+            out.println(softWarnings(warnings));
             out.println(summary);
         }
+    }
+
+    /** One row per scheduled session, for opening in Excel or another spreadsheet. */
+    public void saveCsv(Path file, Timetable t) throws IOException {
+        Files.createDirectories(file.getParent());
+        try (PrintWriter out = new PrintWriter(Files.newBufferedWriter(file))) {
+            out.println("session,course,title,type,year,instructor,day,start,end,room,students");
+            for (Assignment a : sorted(t.getAssignments())) {
+                Session s = a.getSession();
+                out.println(String.join(",", s.getId(), s.getCourse().getCode(), csv(s.getCourse().getTitle()),
+                        s.getType() == SessionType.LAB ? "Laboratory" : "Theory", String.valueOf(s.getYear()),
+                        csv(s.getInstructor().getName()), TimeSlot.DAY_NAMES[a.getDay()],
+                        TimeSlot.hourText(a.getStartHour()), TimeSlot.hourText(a.getEndHour()),
+                        a.getRoom().getId(), String.valueOf(s.getStudents())));
+            }
+        }
+    }
+
+    /** Quotes a CSV field when it contains a comma or a quote. */
+    private static String csv(String value) {
+        if (value.contains(",") || value.contains("\"")) return "\"" + value.replace("\"", "\"\"") + "\"";
+        return value;
     }
 
     private String detail(Assignment a) {

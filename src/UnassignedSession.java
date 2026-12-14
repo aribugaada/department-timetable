@@ -1,7 +1,10 @@
-/** A session the scheduler could not place, with the problem type and the reason. */
+/** A session that is not in the timetable, with the problem type and the reason. */
 public class UnassignedSession {
-    /** NO_ROOM can be solved with a classroom request; CONSTRAINT needs the coordinator. */
-    public enum ProblemType { NO_ROOM, CONSTRAINT }
+    /**
+     * NO_ROOM can be solved with a classroom request; CONSTRAINT needs the coordinator;
+     * REMOVED means the coordinator removed the assignment by hand.
+     */
+    public enum ProblemType { NO_ROOM, CONSTRAINT, REMOVED }
 
     private final Session session;
     private final ProblemType problemType;
@@ -18,6 +21,10 @@ public class UnassignedSession {
     public String getReason() { return reason; }
 
     public String problemLabel() {
-        return problemType == ProblemType.NO_ROOM ? "NO ROOM" : "CONSTRAINT";
+        switch (problemType) {
+            case NO_ROOM: return "NO ROOM";
+            case REMOVED: return "REMOVED";
+            default: return "CONSTRAINT";
+        }
     }
 }
