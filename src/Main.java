@@ -1,361 +1,165 @@
 import java.io.IOException;
-import java.util.ArrayList;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Scanner;
 
 /**
- * Console user interface: the main menu (Screen 1) and one method per menu option.
- * Start from the project folder:  java -cp out Main   (optional argument: data folder)
+ * Console menu of the Department Course Timetable Management System.
+ * Usage: java -cp out Main [dataFolder] [--echo]   (default data folder: data)
  */
 public class Main {
-    private static final String LINE = "==================================================";
-    private static final String OUTPUT_FOLDER = "output";
+    private static final Scanner in = new Scanner(System.in);
+    private static String dataFolder = "data";
+    private static DataSet data;
+    private static final Scheduler scheduler = new Scheduler();
+    private static final TimetablePrinter printer = new TimetablePrinter();
+    private static boolean generated = false;
+    private static boolean echo = false;   // --echo repeats piped input so a saved transcript is readable
 
-    private final Scanner in = new Scanner(System.in);
-    private final DataStore store = new DataStore();
-    private final Timetable timetable = new Timetable();
-    private final Scheduler scheduler = new Scheduler(store, timetable);
-    private final ConstraintChecker checker = scheduler.getChecker();
-    private final TimetablePrinter printer = new TimetablePrinter(timetable);
-    private final EmailGenerator emails = new EmailGenerator(checker);
-    private String dataFolder;
-    private boolean loaded = false;
-
-    public Main(String dataFolder) {
-        this.dataFolder = dataFolder;
+    /** Reads one line of user input; returns "" at end of input. */
+    private static String readLine() {
+        String line = in.hasNextLine() ? in.nextLine().trim() : "";
+        if (echo) System.out.println(line);
+        return line;
     }
 
     public static void main(String[] args) {
-        new Main(args.length > 0 ? args[0] : "data").run();
-    }
-
-    public void run() {
-        while (true) {
+        for (String arg : args) {
+            if (arg.equals("--echo")) echo = true;
+            else dataFolder = arg;
+        }
+        int choice = -1;
+        while (choice != 0) {
             printMenu();
-            String choice = ask("Select an option: ");
-            if (choice == null) {
-                return; // end of input
+            if (!in.hasNextLine()) break;
+            String line = readLine();
+            try {
+                choice = Integer.parseInt(line);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a number from the menu.");
+                continue;
             }
             switch (choice) {
-                case "1": loadData(); break;
-                case "2": generate(); break;
-                case "3": viewYear(); break;
-                case "4": viewAll(); break;
-                case "5": viewUnscheduled(); break;
-                case "6": modify(); break;
-                case "7": classroomRequest(); break;
-                case "8": save(); break;
-                case "0":
-                    System.out.println("Goodbye.");
-                    return;
-                default:
-                    System.out.println("Invalid option \"" + choice + "\". Please enter a number from 0 to 8.");
+                case 1 -> loadData();
+                case 2 -> generate();
+                case 3 -> viewYear();
+                case 4 -> { if (ready()) System.out.print(printer.allSessions(scheduler.getTimetable())); }
+                case 5 -> { if (ready()) System.out.print(printer.unscheduled(scheduler.getUnassigned())); }
+                case 6 -> System.out.println("Modify / remove an assignment: planned for Code v5.");
+                case 7 -> System.out.println("Classroom request email: planned for Code v6.");
+                case 8 -> save();
+                case 9 -> traceSession();
+                case 0 -> System.out.println("Goodbye.");
+                default -> System.out.println("Unknown option: " + choice);
             }
         }
     }
 
-    private void printMenu() {
+    private static void printMenu() {
         System.out.println();
-        System.out.println(LINE);
-        System.out.println("   DEPARTMENT COURSE TIMETABLE MANAGEMENT SYSTEM");
-        System.out.println("          Software Engineering Department");
-        System.out.println(LINE);
-        System.out.println(" 1. Load input data");
-        System.out.println(" 2. Generate timetable automatically");
-        System.out.println(" 3. View timetable by year group");
-        System.out.println(" 4. View all scheduled sessions");
-        System.out.println(" 5. View unscheduled sessions and warnings");
-        System.out.println(" 6. Modify / remove an assignment");
-        System.out.println(" 7. Generate classroom request email");
-        System.out.println(" 8. Save timetable to file");
-        System.out.println(" 0. Exit");
+        System.out.println("==================================================");
+        System.out.println(" DEPARTMENT COURSE TIMETABLE MANAGEMENT SYSTEM");
+        System.out.println(" Software Engineering Department");
+        System.out.println("==================================================");
+        System.out.println("1. Load input data (folder: " + dataFolder + ")");
+        System.out.println("2. Generate timetable automatically");
+        System.out.println("3. View timetable by year group");
+        System.out.println("4. View all scheduled sessions");
+        System.out.println("5. View unscheduled sessions");
+        System.out.println("6. Modify / remove an assignment");
+        System.out.println("7. Generate classroom request email");
+        System.out.println("8. Save timetable to file");
+        System.out.println("9. Show decision trace for a session");
+        System.out.println("0. Exit");
         System.out.println("--------------------------------------------------");
+        System.out.print("Select an option: ");
     }
 
-    // ------------------------------------------------------------- option 1
-
-    private void loadData() {
+    private static void loadData() {
         System.out.println("=== LOAD INPUT DATA ===");
-        String folder = ask("Data folder [" + dataFolder + "]: ");
-        if (folder != null && !folder.isEmpty()) {
-            dataFolder = folder;
+        data = new DataLoader().loadAll(dataFolder);
+        generated = false;
+        for (String s : data.getSummary()) System.out.println(s);
+        List<String> warnings = data.getWarnings();
+        if (!warnings.isEmpty()) {
+            System.out.println("WARNINGS:");
+            for (String w : warnings) System.out.println("  " + w);
         }
-        DataLoader loader = new DataLoader(store);
-        loaded = loader.loadAll(dataFolder);
-        timetable.clear();
-        for (String m : loader.getMessages()) {
-            System.out.println(m);
-        }
-        if (!loader.getWarnings().isEmpty()) {
-            System.out.println("\nWARNINGS:");
-            for (String w : loader.getWarnings()) {
-                System.out.println("  " + w);
-            }
-        }
-        System.out.println();
-        if (loaded) {
-            System.out.println("Data loaded with " + loader.getWarnings().size() + " warning(s).");
-        } else {
-            System.out.println("Not enough data to build a timetable: at least one course and one room are needed.");
-        }
-        pause();
+        System.out.println("Data loaded with " + warnings.size() + " warning(s).");
     }
 
-    // ------------------------------------------------------------- option 2
-
-    private void generate() {
-        if (!requireData()) {
+    private static void generate() {
+        if (data == null) {
+            System.out.println("Load the input data first (option 1).");
+            return;
+        }
+        if (data.isEmpty()) {
+            System.out.println("No courses or rooms were loaded; check the warnings of option 1.");
             return;
         }
         System.out.println("=== AUTOMATIC TIMETABLE GENERATION ===");
-        scheduler.generate();
-        for (String line : scheduler.getLog()) {
-            System.out.println(line);
-        }
-        printSummary();
-        pause();
-    }
-
-    private void printSummary() {
-        int total = store.getAllSessions().size();
-        int warnings = 0;
-        for (List<Violation> list : timetable.getWarnings().values()) {
-            warnings += list.size();
-        }
-        System.out.println("\n--------------------------------------------------");
-        System.out.printf("SUMMARY Total sessions: %d | Scheduled: %d | Unscheduled: %d | Warnings: %d%n",
-                total, timetable.getAssignments().size(), timetable.getUnscheduled().size(), warnings);
+        scheduler.generate(data);
+        for (String s : scheduler.getLog()) System.out.println(s);
         System.out.println("--------------------------------------------------");
+        System.out.println(scheduler.summaryLine());
+        System.out.println("--------------------------------------------------");
+        generated = true;
     }
 
-    // ---------------------------------------------------------- options 3-5
-
-    private void viewYear() {
-        if (!requireTimetable()) {
-            return;
-        }
-        Integer year = askInt("Year group (1-4): ", 1, 4);
-        if (year != null) {
-            System.out.println(printer.yearGrid(year));
-        }
-        pause();
+    private static boolean ready() {
+        if (!generated) System.out.println("Generate the timetable first (option 2).");
+        return generated;
     }
 
-    private void viewAll() {
-        if (!requireTimetable()) {
-            return;
-        }
-        System.out.println(printer.allSessions());
-        pause();
-    }
-
-    private void viewUnscheduled() {
-        if (!requireTimetable()) {
-            return;
-        }
-        System.out.println(printer.unscheduledReport());
-        pause();
-    }
-
-    // ------------------------------------------------------------- option 6
-
-    private void modify() {
-        if (!requireTimetable()) {
-            return;
-        }
-        System.out.println("=== MODIFY AN ASSIGNMENT ===");
-        String id = ask("Session to modify (e.g. SENG203-L): ");
-        Session s = store.findSession(id);
-        if (s == null) {
-            System.out.println("Session \"" + id + "\" does not exist.");
-            pause();
-            return;
-        }
-        Assignment current = timetable.getAssignment(s);
-        System.out.println("Current assignment: " + (current == null ? "not scheduled" : current.getSlot() + ", " + current.getRoom()));
-        String action = ask("1. Move / assign   2. Remove   0. Back : ");
-        if ("2".equals(action)) {
-            if (current == null) {
-                System.out.println("The session is not scheduled, nothing to remove.");
-            } else if ("y".equalsIgnoreCase(ask("Remove " + s.getId() + " from " + current.getSlot() + "? (y/n): "))) {
-                timetable.markUnscheduled(new UnscheduledSession(s, UnscheduledSession.ProblemType.CONSTRAINT,
-                        "Removed by the coordinator"));
-                System.out.println("Assignment removed. " + s.getId() + " is now unscheduled.");
-            }
-            pause();
-            return;
-        }
-        if (!"1".equals(action)) {
-            return;
-        }
-        while (true) {
-            if (tryMove(s)) {
-                break;
-            }
-            if (!"y".equalsIgnoreCase(ask("Try another option? (y/n): "))) {
-                break;
-            }
-        }
-        pause();
-    }
-
-    /** One modification attempt. Returns true if the change was applied. */
-    private boolean tryMove(Session s) {
-        Day day = Day.parse(ask("New day (Mon-Fri): "));
-        if (day == null) {
-            System.out.println("Invalid day. Use Mon, Tue, Wed, Thu or Fri.");
-            return false;
-        }
-        Integer start = askInt("New start time (9-" + (TimeSlot.LAST_HOUR - s.getHours()) + "): ", 0, 24);
-        if (start == null) {
-            return false;
-        }
-        String roomId = ask("New room: ");
-        Room room = roomId == null ? null : store.findRoom(roomId);
-        if (room == null) {
-            System.out.println("Room \"" + roomId + "\" does not exist.");
-            return false;
-        }
-        TimeSlot slot = new TimeSlot(day, start, s.getHours());
-
-        System.out.println("\nChecking hard constraints...");
-        List<Violation> hard = checker.checkHard(s, slot, room);
-        if (!hard.isEmpty()) {
-            for (Violation v : hard) {
-                System.out.println("  [X] " + v);
-            }
-            System.out.println("Modification REJECTED. The current assignment is kept.\n");
-            return false;
-        }
-        System.out.println("  [OK] All hard constraints satisfied.");
-        List<Violation> soft = checker.checkSoft(s, slot, room);
-        for (Violation v : soft) {
-            System.out.println("  [!] " + v);
-        }
-        if (!soft.isEmpty() && !"y".equalsIgnoreCase(ask("Apply the change anyway? (y/n): "))) {
-            System.out.println("Change cancelled.");
-            return true;
-        }
-        timetable.assign(s, slot, room, soft);
-        System.out.println("\nAssignment updated: " + s.getId() + " -> " + slot + ", " + room.getId());
-        return true;
-    }
-
-    // ------------------------------------------------------------- option 7
-
-    private void classroomRequest() {
-        if (!requireTimetable()) {
-            return;
-        }
-        System.out.println("=== CLASSROOM REQUEST ===");
-        List<Session> noRoom = new ArrayList<>();
-        for (UnscheduledSession u : timetable.getUnscheduled()) {
-            if (u.getProblemType() == UnscheduledSession.ProblemType.NO_ROOM) {
-                noRoom.add(u.getSession());
-            }
-        }
-        if (noRoom.isEmpty()) {
-            System.out.println("Every session has a suitable room. No classroom request is needed.");
-            System.out.println("(Sessions blocked by other constraints are listed in option 5.)");
-            pause();
-            return;
-        }
-        System.out.println("Sessions without a suitable room:");
-        for (int i = 0; i < noRoom.size(); i++) {
-            Session s = noRoom.get(i);
-            System.out.printf("  %d. %s (Year %d, %d students, %s, %d h)%n", i + 1, s.getId(), s.getYearGroup(),
-                    s.getStudents(), s.getRequiredRoomType().getLabel(), s.getHours());
-        }
-        Integer pick = askInt("Select a session: ", 1, noRoom.size());
-        if (pick == null) {
-            return;
-        }
-        Session s = noRoom.get(pick - 1);
-        TimeSlot time = emails.suggestTime(s);
-        System.out.println("Suggested time (year group and instructor both free): "
-                + (time == null ? "none found" : time.getDay().getFullName() + " "
-                + TimeSlot.hourText(time.getStartHour()) + "-" + TimeSlot.hourText(time.getEndHour())));
-        String text = emails.draft(s, time);
-        System.out.println("\n------------------- EMAIL DRAFT -------------------");
-        System.out.print(text);
-        System.out.println("---------------------------------------------------");
-        if ("y".equalsIgnoreCase(ask("Save this email to a file? (y/n): "))) {
-            try {
-                System.out.println("Saved to " + emails.save(s, text, OUTPUT_FOLDER));
-            } catch (IOException e) {
-                System.out.println("Could not save the email: " + e.getMessage());
-            }
-        }
-        pause();
-    }
-
-    // ------------------------------------------------------------- option 8
-
-    private void save() {
-        if (!requireTimetable()) {
-            return;
-        }
+    private static void viewYear() {
+        if (!ready()) return;
+        System.out.print("Year group (1-4): ");
+        String text = readLine();
+        int year;
         try {
-            System.out.println("Timetable saved to " + printer.saveToFiles(OUTPUT_FOLDER));
+            year = Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            year = -1;
+        }
+        if (year < 1 || year > 4) {
+            System.out.println("Year group must be 1, 2, 3 or 4.");
+            return;
+        }
+        System.out.print(printer.yearGrid(scheduler.getTimetable(), scheduler.getUnassigned(), year));
+    }
+
+    private static void save() {
+        if (!ready()) return;
+        try {
+            var file = Paths.get("output", "timetable.txt");
+            printer.save(file, scheduler.getTimetable(), scheduler.getUnassigned(), scheduler.summaryLine());
+            System.out.println("Saved to " + file);
         } catch (IOException e) {
             System.out.println("Could not save the timetable: " + e.getMessage());
         }
-        pause();
     }
 
-    // ------------------------------------------------------------- helpers
-
-    private boolean requireData() {
-        if (!loaded) {
-            System.out.println("Please load the input data first (option 1).");
-            pause();
-            return false;
-        }
-        return true;
-    }
-
-    private boolean requireTimetable() {
-        if (!requireData()) {
-            return false;
-        }
-        if (timetable.isEmpty()) {
-            System.out.println("No timetable yet. Please generate it first (option 2).");
-            pause();
-            return false;
-        }
-        return true;
-    }
-
-    /** Reads one line; returns null at end of input. */
-    private String ask(String prompt) {
-        System.out.print(prompt);
-        if (!in.hasNextLine()) {
-            System.out.println();
-            return null;
-        }
-        return in.nextLine().trim();
-    }
-
-    /** Reads a whole number in [min, max]; prints a message and returns null if invalid. */
-    private Integer askInt(String prompt, int min, int max) {
-        String text = ask(prompt);
-        if (text == null) {
-            return null;
-        }
-        try {
-            int v = Integer.parseInt(text);
-            if (v < min || v > max) {
-                System.out.println("Please enter a number from " + min + " to " + max + ".");
-                return null;
+    private static void traceSession() {
+        if (!ready()) return;
+        System.out.print("Session ID (e.g. SENG203-T): ");
+        String id = readLine().toUpperCase();
+        for (Session s : data.getSessions()) {
+            if (s.getId().equals(id)) {
+                System.out.println("=== DECISION TRACE " + id + " (" + s.getHours() + " h, " + s.getStudents()
+                        + " students, Year " + s.getYear() + ", " + s.getInstructor().getName() + ") ===");
+                List<String> rejected = scheduler.getTrace(s);
+                for (String r : rejected) System.out.println("  rejected: " + r);
+                Assignment a = scheduler.getTimetable().find(s);
+                if (a != null) {
+                    System.out.println("  ASSIGNED: " + a + " after " + rejected.size() + " rejected candidates");
+                } else {
+                    for (UnassignedSession u : scheduler.getUnassigned()) {
+                        if (u.getSession() == s) System.out.println("  UNASSIGNED (" + u.problemLabel() + "): " + u.getReason());
+                    }
+                }
+                return;
             }
-            return v;
-        } catch (NumberFormatException e) {
-            System.out.println("\"" + text + "\" is not a number.");
-            return null;
         }
-    }
-
-    private void pause() {
-        ask("Press Enter to return to the main menu...");
+        System.out.println("Session " + id + " not found.");
     }
 }

@@ -1,95 +1,33 @@
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * An instructor with unavailable times (HC-07) and an optional preferred teaching time (SC-02).
- */
+/** An instructor with unavailable periods (HC-07) and optional preferred times (SC-02). */
 public class Instructor {
-    /** Preferred teaching time (SC-02). */
-    public enum Preference { NONE, MORNING, AFTERNOON }
-
     private final String id;
     private final String name;
-    private final List<TimeSlot> unavailableSlots = new ArrayList<>();
-    private final List<TimeSlot> avoidSlots = new ArrayList<>();      // "preferred" unavailability (soft)
-    private final List<Course> assignedCourses = new ArrayList<>();
-    private Preference preference = Preference.NONE;
+    private final WeeklyAvailability availability = new WeeklyAvailability();
+    private final String preferredTimes;
+    private final List<Course> courses = new ArrayList<>();
 
-    public Instructor(String id, String name) {
+    public Instructor(String id, String name, String preferredTimes) {
         this.id = id;
         this.name = name;
+        this.preferredTimes = preferredTimes == null ? "" : preferredTimes.trim();
     }
 
-    public String getId() {
-        return id;
-    }
+    public String getId() { return id; }
+    public String getName() { return name; }
+    public String getPreferredTimes() { return preferredTimes; }
+    public WeeklyAvailability getAvailability() { return availability; }
+    public List<Course> getCourses() { return courses; }
 
-    public String getName() {
-        return name;
-    }
+    public void addCourse(Course course) { courses.add(course); }
 
-    public List<TimeSlot> getUnavailableSlots() {
-        return unavailableSlots;
-    }
-
-    public List<Course> getAssignedCourses() {
-        return assignedCourses;
-    }
-
-    public Preference getPreference() {
-        return preference;
-    }
-
-    public void setPreference(Preference preference) {
-        this.preference = preference;
-    }
-
-    public void addUnavailable(TimeSlot slot) {
-        unavailableSlots.add(slot);
-    }
-
-    public void addAvoid(TimeSlot slot) {
-        avoidSlots.add(slot);
-    }
-
-    public void addCourse(Course course) {
-        assignedCourses.add(course);
-    }
-
-    /** HC-07: returns the unavailable period that overlaps the block, or null if the instructor is free. */
-    public TimeSlot findUnavailableOverlap(TimeSlot slot) {
-        for (TimeSlot u : unavailableSlots) {
-            if (u.overlaps(slot)) {
-                return u;
-            }
-        }
-        return null;
-    }
-
-    /** SC-02: true if the block fits the instructor's preferred time. */
-    public boolean prefers(TimeSlot slot) {
-        for (TimeSlot a : avoidSlots) {
-            if (a.overlaps(slot)) {
-                return false;
-            }
-        }
-        switch (preference) {
-            case MORNING:
-                return slot.getEndHour() <= 13;
-            case AFTERNOON:
-                return slot.getStartHour() >= 13;
-            default:
-                return true;
-        }
-    }
-
-    public String preferenceText() {
-        return preference == Preference.MORNING ? "morning hours"
-                : preference == Preference.AFTERNOON ? "afternoon hours" : "other times";
+    /** HC-07: true when the instructor can teach every hour of the block. */
+    public boolean isAvailable(int day, int start, int hours) {
+        return availability.isAvailable(day, start, hours);
     }
 
     @Override
-    public String toString() {
-        return name;
-    }
+    public String toString() { return name; }
 }

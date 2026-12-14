@@ -1,109 +1,71 @@
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 /**
- * The weekly timetable: all assignments, the unscheduled sessions with their reasons,
- * and the soft-constraint warnings of each placed session.
+ * Holds the assignments of one generated timetable and answers "is this free?" questions.
+ * Overlap checks scan the assignment list; the data set is small (tens of sessions).
  */
 public class Timetable {
     private final List<Assignment> assignments = new ArrayList<>();
-    private final Map<Session, UnscheduledSession> unscheduled = new LinkedHashMap<>();
-    private final Map<Session, List<Violation>> warnings = new LinkedHashMap<>();
 
-    public void clear() {
-        assignments.clear();
-        unscheduled.clear();
-        warnings.clear();
+    public void assign(Assignment a) { assignments.add(a); }
+
+    public boolean remove(Session session) {
+        return assignments.removeIf(a -> a.getSession() == session);
     }
 
-    /** Places a session. Any old assignment of the same session is replaced. */
-    public void assign(Session session, TimeSlot slot, Room room, List<Violation> softWarnings) {
-        remove(session);
-        unscheduled.remove(session);
-        assignments.add(new Assignment(session, slot, room));
-        if (softWarnings != null && !softWarnings.isEmpty()) {
-            warnings.put(session, new ArrayList<>(softWarnings));
-        }
-    }
+    public List<Assignment> getAssignments() { return Collections.unmodifiableList(assignments); }
 
-    /** Removes the assignment of a session (if any). Returns the removed assignment or null. */
-    public Assignment remove(Session session) {
-        for (int i = 0; i < assignments.size(); i++) {
-            if (assignments.get(i).getSession() == session) {
-                warnings.remove(session);
-                return assignments.remove(i);
-            }
-        }
-        return null;
-    }
-
-    public void markUnscheduled(UnscheduledSession u) {
-        remove(u.getSession());
-        unscheduled.put(u.getSession(), u);
-    }
-
-    public Assignment getAssignment(Session session) {
+    public Assignment find(Session session) {
         for (Assignment a : assignments) {
-            if (a.getSession() == session) {
-                return a;
-            }
+            if (a.getSession() == session) return a;
         }
         return null;
     }
 
-    public boolean isScheduled(Session session) {
-        return getAssignment(session) != null;
-    }
-
-    public List<Assignment> getAssignments() {
-        return assignments;
-    }
-
-    /** Assignments sorted by day and start time. */
-    public List<Assignment> getSortedAssignments() {
-        List<Assignment> list = new ArrayList<>(assignments);
-        list.sort((a, b) -> {
-            int c = Integer.compare(a.getSlot().weekStart(), b.getSlot().weekStart());
-            return c != 0 ? c : a.getSession().getId().compareTo(b.getSession().getId());
-        });
-        return list;
-    }
-
-    public List<Assignment> getAssignmentsForYear(int year) {
-        List<Assignment> list = new ArrayList<>();
-        for (Assignment a : getSortedAssignments()) {
-            if (a.getSession().getYearGroup() == year) {
-                list.add(a);
-            }
-        }
-        return list;
-    }
-
-    /** The assignment of the given year group that uses the given hour, or null. */
-    public Assignment findAt(int year, Day day, int hour) {
+    public List<Assignment> forYear(int year) {
+        List<Assignment> result = new ArrayList<>();
         for (Assignment a : assignments) {
-            if (a.getSession().getYearGroup() == year && a.getSlot().containsHour(day, hour)) {
-                return a;
-            }
+            if (a.getSession().getYear() == year) result.add(a);
+        }
+        return result;
+    }
+
+    /** Returns the assignment covering (day, hour) for the given year group, or null. */
+    public Assignment atYearSlot(int year, int day, int hour) {
+        for (Assignment a : assignments) {
+            if (a.getSession().getYear() == year && a.covers(day, hour)) return a;
         }
         return null;
     }
 
-    public List<UnscheduledSession> getUnscheduled() {
-        return new ArrayList<>(unscheduled.values());
+    /** HC-02: first assignment that uses the room in any hour of the block, or null. */
+    public Assignment findRoomClash(Room room, int day, int start, int hours) {
+        for (Assignment a : assignments) {
+            if (a.getRoom() == room && overlaps(a, day, start, hours)) return a;
+        }
+        return null;
     }
 
-    public UnscheduledSession getUnscheduledInfo(Session session) {
-        return unscheduled.get(session);
+    /** HC-01: first assignment taught by the instructor in any hour of the block, or null. */
+    public Assignment findInstructorClash(Instructor instructor, int day, int start, int hours) {
+        for (Assignment a : assignments) {
+            if (a.getSession().getInstructor() == instructor && overlaps(a, day, start, hours)) return a;
+        }
+        return null;
     }
 
-    public Map<Session, List<Violation>> getWarnings() {
-        return warnings;
+    /** HC-03: first assignment of the same year group in any hour of the block, or null. */
+    public Assignment findYearClash(int year, int day, int start, int hours) {
+        for (Assignment a : assignments) {
+            if (a.getSession().getYear() == year && overlaps(a, day, start, hours)) return a;
+        }
+        return null;
     }
 
-    public boolean isEmpty() {
-        return assignments.isEmpty() && unscheduled.isEmpty();
+    /** True when the block [start, start + hours) on the day shares at least one hour with a. */
+    private static boolean overlaps(Assignment a, int day, int start, int hours) {
+        return a.getDay() == day && start < a.getEndHour() && a.getStartHour() < start + hours;
     }
 }

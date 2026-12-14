@@ -1,458 +1,197 @@
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Reads the four input files (Section 3.7) and fills a DataStore.
- * Two formats are used: CSV (courses, rooms) and semicolon-separated TXT (instructors, constraints).
- * A faulty record is skipped with a warning; the program never stops because of bad input.
+ * Reads the four input files and builds Instructor, Room, Course/Session and SpecialRequest objects.
+ *   instructors.txt  semicolon-separated text: id;name;unavailable;preferred
+ *   rooms.csv        CSV: id,type,capacity,unavailable
+ *   courses.csv      CSV: code,title,year,instructorId,theoryHours,labHours,students
+ *   constraints.txt  semicolon-separated text: course;session;requestType;value;priority
+ * A faulty record is skipped with a warning (file, line, problem); the program never stops on bad input.
+ * Instructors and rooms are read before courses and requests because those refer to them.
  */
 public class DataLoader {
-    private final DataStore store;
-    private final List<String> messages = new ArrayList<>();  // one summary line per file
-    private final List<String> warnings = new ArrayList<>();
 
-    public DataLoader(DataStore store) {
-        this.store = store;
+    public DataSet loadAll(String folder) {
+        DataSet data = new DataSet(folder);
+        loadInstructors(data, Paths.get(folder, "instructors.txt"));
+        loadRooms(data, Paths.get(folder, "rooms.csv"));
+        loadCourses(data, Paths.get(folder, "courses.csv"));
+        loadConstraints(data, Paths.get(folder, "constraints.txt"));
+        return data;
     }
 
-    public List<String> getMessages() {
-        return messages;
-    }
-
-    public List<String> getWarnings() {
-        return warnings;
-    }
-
-    /**
-     * Loads all files from the folder. Instructors and rooms are read first because courses and
-     * requests refer to them. Returns true if enough data was loaded to generate a timetable.
-     */
-    public boolean loadAll(String folder) {
-        store.clear();
-        messages.clear();
-        warnings.clear();
-        loadInstructors(new File(folder, "instructors.txt"));
-        loadRooms(new File(folder, "rooms.csv"));
-        loadCourses(new File(folder, "courses.csv"));
-        loadConstraints(new File(folder, "constraints.txt"));
-        return !store.isEmpty();
-    }
-
-    // ------------------------------------------------------------------ files
-
-    /** Reads all lines; returns null (and records an error) if the file cannot be read. */
-    private List<String> readLines(File file) {
-        List<String> lines = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+    /** Reads non-empty, non-comment lines; each entry is {lineNumber, text}. Returns null if missing. */
+    private List<String[]> readLines(DataSet data, Path path) {
+        if (!Files.exists(path)) {
+            data.getWarnings().add(path.getFileName() + ": file not found at " + path + " -> nothing loaded");
+            return null;
+        }
+        List<String[]> lines = new ArrayList<>();
+        try (BufferedReader in = new BufferedReader(new FileReader(path.toFile()))) {
             String line;
-            while ((line = reader.readLine()) != null) {
-                lines.add(line);
+            int number = 0;
+            while ((line = in.readLine()) != null) {
+                number++;
+                String t = line.trim();
+                if (t.isEmpty() || t.startsWith("#")) continue;
+                lines.add(new String[]{String.valueOf(number), t});
             }
-            return lines;
         } catch (IOException e) {
-            messages.add(String.format("Reading %-28s ERROR: file not found or not readable", file.getPath()));
-            warnings.add(file.getName() + ": file is missing -> no records loaded from it");
+            data.getWarnings().add(path.getFileName() + ": could not be read (" + e.getMessage() + ")");
             return null;
         }
+        return lines;
     }
 
-    /** Blank lines and lines starting with # are comments. */
-    private boolean isSkippable(String line) {
-        String t = line.trim();
-        return t.isEmpty() || t.startsWith("#");
+    private void warn(DataSet data, Path path, String line, String problem) {
+        data.getWarnings().add(path.getFileName() + ", line " + line + ": " + problem);
     }
 
-    private void warn(File file, int lineNo, String text) {
-        warnings.add(file.getName() + ", line " + lineNo + ": " + text);
-    }
-
-    private void summary(File file, int count, String what) {
-        messages.add(String.format("Reading %-28s %d %s loaded", file.getPath() + " ....", count, what));
-    }
-
-    // ------------------------------------------------------------ instructors
-
-    /**
-     * Format: ID; Name; key=value; key=value ...
-     *   unavailable=Mon 09-12, Fri      (HC-07)
-     *   available=Tue, Wed, Thu         (only these days; the others become unavailable)
-     *   prefers=morning | afternoon     (SC-02)
-     */
-    private void loadInstructors(File file) {
-        List<String> lines = readLines(file);
-        if (lines == null) {
-            return;
-        }
-        int count = 0;
-        for (int i = 0; i < lines.size(); i++) {
-            int lineNo = i + 1;
-            String line = lines.get(i);
-            if (isSkippable(line)) {
-                continue;
-            }
-            String[] f = line.split(";");
-            if (f.length < 2 || f[0].trim().isEmpty() || f[1].trim().isEmpty()) {
-                warn(file, lineNo, "incomplete record (ID and name are required) -> record skipped");
-                continue;
-            }
-            String id = f[0].trim().toUpperCase();
-            if (store.getInstructors().containsKey(id)) {
-                warn(file, lineNo, "duplicate instructor id \"" + id + "\" -> record skipped");
-                continue;
-            }
-            Instructor ins = new Instructor(id, f[1].trim());
-            boolean ok = true;
-            for (int k = 2; k < f.length && ok; k++) {
-                ok = applyInstructorField(ins, f[k].trim(), file, lineNo);
-            }
-            if (ok) {
-                store.getInstructors().put(id, ins);
-                count++;
-            }
-        }
-        summary(file, count, "instructors");
-    }
-
-    private boolean applyInstructorField(Instructor ins, String field, File file, int lineNo) {
-        if (field.isEmpty()) {
-            return true;
-        }
-        int eq = field.indexOf('=');
-        if (eq < 0) {
-            warn(file, lineNo, "field \"" + field + "\" is not key=value -> record skipped");
-            return false;
-        }
-        String key = field.substring(0, eq).trim().toLowerCase();
-        String value = field.substring(eq + 1).trim();
-        if (value.isEmpty() || value.equals("-")) {
-            return true;
-        }
-        switch (key) {
-            case "unavailable":
-                for (String part : value.split(",")) {
-                    TimeSlot slot = TimeSlot.parse(part);
-                    if (slot == null) {
-                        warn(file, lineNo, "invalid time \"" + part.trim() + "\" -> record skipped");
-                        return false;
-                    }
-                    ins.addUnavailable(slot);
-                }
-                return true;
-            case "available":
-                boolean[] allowed = new boolean[Day.values().length];
-                for (String part : value.split(",")) {
-                    Day d = Day.parse(part);
-                    if (d == null) {
-                        warn(file, lineNo, "invalid day \"" + part.trim() + "\" -> record skipped");
-                        return false;
-                    }
-                    allowed[d.ordinal()] = true;
-                }
-                for (Day d : Day.values()) {
-                    if (!allowed[d.ordinal()]) {
-                        ins.addUnavailable(new TimeSlot(d, TimeSlot.FIRST_HOUR, TimeSlot.SLOTS_PER_DAY));
-                    }
-                }
-                return true;
-            case "prefers":
-                if (value.equalsIgnoreCase("morning")) {
-                    ins.setPreference(Instructor.Preference.MORNING);
-                } else if (value.equalsIgnoreCase("afternoon")) {
-                    ins.setPreference(Instructor.Preference.AFTERNOON);
-                } else {
-                    warn(file, lineNo, "unknown preference \"" + value + "\" -> preference ignored");
-                }
-                return true;
-            default:
-                warn(file, lineNo, "unknown field \"" + key + "\" -> field ignored");
-                return true;
-        }
-    }
-
-    // ------------------------------------------------------------------ rooms
-
-    /** Format (CSV, header line): id,type,capacity,unavailable   e.g. B201,Laboratory,30,Fri 13-17|Mon */
-    private void loadRooms(File file) {
-        List<String> lines = readLines(file);
-        if (lines == null) {
-            return;
-        }
-        int count = 0;
-        for (int i = 0; i < lines.size(); i++) {
-            int lineNo = i + 1;
-            String line = lines.get(i);
-            if (isSkippable(line) || (i == 0 && line.toLowerCase().startsWith("id,"))) {
-                continue;
-            }
-            String[] f = line.split(",", -1);
-            if (f.length < 3 || f[0].trim().isEmpty()) {
-                warn(file, lineNo, "incomplete record (id, type, capacity required) -> record skipped");
-                continue;
-            }
-            String id = f[0].trim().toUpperCase();
-            RoomType type = RoomType.parse(f[1]);
-            if (type == null) {
-                warn(file, lineNo, "invalid room type \"" + f[1].trim() + "\" -> record skipped");
-                continue;
-            }
-            Integer cap = parsePositiveInt(f[2]);
-            if (cap == null) {
-                warn(file, lineNo, "invalid value \"" + f[2].trim() + "\" for capacity -> record skipped");
-                continue;
-            }
-            if (store.getRooms().containsKey(id)) {
-                warn(file, lineNo, "duplicate room id \"" + id + "\" -> record skipped");
-                continue;
-            }
-            Room room = new Room(id, type, cap);
-            boolean ok = true;
-            if (f.length > 3 && !f[3].trim().isEmpty() && !f[3].trim().equals("-")) {
-                for (String part : f[3].split("\\|")) {
-                    TimeSlot slot = TimeSlot.parse(part);
-                    if (slot == null) {
-                        warn(file, lineNo, "invalid time \"" + part.trim() + "\" -> record skipped");
-                        ok = false;
-                        break;
-                    }
-                    room.addUnavailable(slot);
-                }
-            }
-            if (ok) {
-                store.getRooms().put(id, room);
-                count++;
-            }
-        }
-        summary(file, count, "rooms");
-    }
-
-    // ---------------------------------------------------------------- courses
-
-    /**
-     * Format (CSV, header line):
-     * code,title,year,instructorId,theoryHours,labHours,students,theoryRoomType
-     * theoryRoomType is optional (default Classroom). Lab blocks always need a Laboratory.
-     */
-    private void loadCourses(File file) {
-        List<String> lines = readLines(file);
-        if (lines == null) {
-            return;
-        }
-        int count = 0;
-        for (int i = 0; i < lines.size(); i++) {
-            int lineNo = i + 1;
-            String line = lines.get(i);
-            if (isSkippable(line) || (i == 0 && line.toLowerCase().startsWith("code,"))) {
-                continue;
-            }
-            String[] f = line.split(",", -1);
-            if (f.length < 7) {
-                warn(file, lineNo, "incomplete record (" + f.length + " of 7 fields) -> record skipped");
-                continue;
-            }
-            String code = f[0].trim().toUpperCase();
-            String title = f[1].trim();
-            if (code.isEmpty() || title.isEmpty()) {
-                warn(file, lineNo, "course code or title is empty -> record skipped");
-                continue;
-            }
-            Integer year = parseInt(f[2]);
-            if (year == null || year < 1 || year > 4) {
-                warn(file, lineNo, "invalid value \"" + f[2].trim() + "\" for year (1-4) -> record skipped");
-                continue;
-            }
-            Instructor ins = store.findInstructor(f[3]);
-            if (ins == null) {
-                warn(file, lineNo, "instructor \"" + f[3].trim() + "\" not found -> record skipped");
-                continue;
-            }
-            Integer theory = parseInt(f[4]);
-            if (theory == null || theory < 0 || theory > TimeSlot.SLOTS_PER_DAY) {
-                warn(file, lineNo, "invalid value \"" + f[4].trim() + "\" for theory hours -> record skipped");
-                continue;
-            }
-            Integer lab = parseInt(f[5]);
-            if (lab == null || lab < 0 || lab > TimeSlot.SLOTS_PER_DAY) {
-                warn(file, lineNo, "invalid value \"" + f[5].trim() + "\" for lab hours -> record skipped");
-                continue;
-            }
-            if (theory + lab == 0) {
-                warn(file, lineNo, "course has no theory or lab hours -> record skipped");
-                continue;
-            }
-            Integer students = parsePositiveInt(f[6]);
-            if (students == null) {
-                warn(file, lineNo, "invalid value \"" + f[6].trim() + "\" for students -> record skipped");
-                continue;
-            }
-            RoomType theoryType = RoomType.CLASSROOM;
-            if (f.length > 7 && !f[7].trim().isEmpty()) {
-                theoryType = RoomType.parse(f[7]);
-                if (theoryType == null) {
-                    warn(file, lineNo, "invalid room type \"" + f[7].trim() + "\" -> record skipped");
-                    continue;
-                }
-            }
-            if (store.getCourses().containsKey(code)) {
-                warn(file, lineNo, "duplicate course code \"" + code + "\" -> record skipped");
-                continue;
-            }
-            Course course = new Course(code, title, year, ins, theory, lab, students, theoryType);
-            ins.addCourse(course);
-            store.getCourses().put(code, course);
-            count++;
-        }
-        summary(file, count, "courses");
-    }
-
-    // ------------------------------------------------------------ constraints
-
-    /**
-     * Format: PRIORITY; TARGET; TYPE; VALUE
-     *   MANDATORY; SENG301-T; FIXED_TIME; Wed 13-16
-     *   PREFERRED; SENG401-L; ROOM; B202
-     *   MANDATORY; SENG201; INSTRUCTOR_UNAVAILABLE; Fri
-     *   PREFERRED; SENG401; LAB_BEFORE_THEORY; -
-     * TARGET is a course code or a session id. A course code means the theory block for FIXED_TIME
-     * (the lab block if there is no theory), and the block of matching room type for ROOM.
-     */
-    private void loadConstraints(File file) {
-        List<String> lines = readLines(file);
-        if (lines == null) {
-            return;
-        }
-        int count = 0;
-        int mandatory = 0;
-        for (int i = 0; i < lines.size(); i++) {
-            int lineNo = i + 1;
-            String line = lines.get(i);
-            if (isSkippable(line)) {
-                continue;
-            }
-            String[] f = line.split(";");
-            if (f.length < 3) {
-                warn(file, lineNo, "incomplete record (PRIORITY; TARGET; TYPE; VALUE) -> request ignored");
-                continue;
-            }
-            String prio = f[0].trim().toUpperCase();
-            if (!prio.equals("MANDATORY") && !prio.equals("PREFERRED")) {
-                warn(file, lineNo, "priority must be MANDATORY or PREFERRED -> request ignored");
-                continue;
-            }
-            boolean isMandatory = prio.equals("MANDATORY");
-            String target = f[1].trim().toUpperCase();
-            SpecialRequest.Type type;
-            try {
-                type = SpecialRequest.Type.valueOf(f[2].trim().toUpperCase());
-            } catch (IllegalArgumentException e) {
-                warn(file, lineNo, "unknown request type \"" + f[2].trim() + "\" -> request ignored");
-                continue;
-            }
-            String value = f.length > 3 ? f[3].trim() : "-";
-            SpecialRequest req = new SpecialRequest(type, isMandatory, target, value, lineNo);
-            String error = applyRequest(req);
-            if (error != null) {
-                warn(file, lineNo, error + " -> request ignored");
-                continue;
-            }
-            store.getRequests().add(req);
-            count++;
-            if (isMandatory) {
-                mandatory++;
-            }
-        }
-        messages.add(String.format("Reading %-28s %d requests loaded (%d mandatory, %d preferred)",
-                file.getPath() + " ....", count, mandatory, count - mandatory));
-    }
-
-    /** Applies a request to the model objects. Returns an error text, or null on success. */
-    private String applyRequest(SpecialRequest req) {
-        String target = req.getTarget();
-        boolean hasSuffix = target.endsWith("-T") || target.endsWith("-L");
-        String courseCode = hasSuffix ? target.substring(0, target.length() - 2) : target;
-        Course course = store.findCourse(courseCode);
-        if (course == null) {
-            return "course \"" + courseCode + "\" not found";
-        }
-        Session session = hasSuffix ? store.findSession(target) : null;
-        if (hasSuffix && session == null) {
-            return "session \"" + target + "\" does not exist";
-        }
-        switch (req.getType()) {
-            case FIXED_TIME: {
-                if (session == null) {
-                    session = course.getSession(SessionType.THEORY);
-                    if (session == null) {
-                        session = course.getSession(SessionType.LAB);
-                    }
-                }
-                TimeSlot slot = TimeSlot.parse(req.getValue());
-                if (slot == null) {
-                    return "invalid time \"" + req.getValue() + "\"";
-                }
-                if (slot.getLength() != session.getHours()) {
-                    return "time " + slot + " is " + slot.getLength() + " h but " + session.getId()
-                            + " needs " + session.getHours() + " h";
-                }
-                session.setFixedSlot(slot, req.isMandatory());
-                return null;
-            }
-            case ROOM: {
-                Room room = store.findRoom(req.getValue());
-                if (room == null) {
-                    return "room \"" + req.getValue() + "\" not found";
-                }
-                if (session != null) {
-                    session.setRequiredRoom(room, req.isMandatory());
-                } else {
-                    boolean any = false;
-                    for (Session s : course.getSessions()) {
-                        if (s.getRequiredRoomType() == room.getType()) {
-                            s.setRequiredRoom(room, req.isMandatory());
-                            any = true;
-                        }
-                    }
-                    if (!any) {
-                        return "course " + courseCode + " has no block that needs a " + room.getType().getLabel();
-                    }
-                }
-                return null;
-            }
-            case INSTRUCTOR_UNAVAILABLE: {
-                TimeSlot slot = TimeSlot.parse(req.getValue());
-                if (slot == null) {
-                    return "invalid time \"" + req.getValue() + "\"";
-                }
-                if (req.isMandatory()) {
-                    course.getInstructor().addUnavailable(slot);
-                } else {
-                    course.getInstructor().addAvoid(slot);
-                }
-                return null;
-            }
-            case LAB_BEFORE_THEORY:
-                course.setLabMayPrecedeTheory(true);
-                return null;
-            default:
-                return "unsupported request";
-        }
-    }
-
-    // ---------------------------------------------------------------- numbers
-
-    private Integer parseInt(String text) {
+    private static int parseInt(String value, String field) {
         try {
-            return Integer.parseInt(text.trim());
+            return Integer.parseInt(value.trim());
         } catch (NumberFormatException e) {
-            return null;
+            throw new IllegalArgumentException("invalid value \"" + value.trim() + "\" for " + field);
         }
     }
 
-    private Integer parsePositiveInt(String text) {
-        Integer v = parseInt(text);
-        return (v == null || v <= 0) ? null : v;
+    // ---------------------------------------------------------------- instructors.txt
+    private void loadInstructors(DataSet data, Path path) {
+        List<String[]> lines = readLines(data, path);
+        if (lines == null) return;
+        int skipped = 0;
+        for (String[] entry : lines) {
+            String[] f = entry[1].split(";", -1);
+            try {
+                if (f.length < 2 || f[0].isBlank() || f[1].isBlank()) {
+                    throw new IllegalArgumentException("incomplete record (id and name are required)");
+                }
+                String id = f[0].trim();
+                if (data.getInstructors().containsKey(id)) throw new IllegalArgumentException("duplicate instructor " + id);
+                Instructor ins = new Instructor(id, f[1].trim(), f.length > 3 ? f[3] : "");
+                if (f.length > 2) ins.getAvailability().parse(f[2]);
+                data.getInstructors().put(id, ins);
+            } catch (IllegalArgumentException e) {
+                warn(data, path, entry[0], e.getMessage() + " -> record skipped");
+                skipped++;
+            }
+        }
+        data.getSummary().add(String.format("Reading %-28s %d instructors loaded, %d skipped",
+                path + " ", data.getInstructors().size(), skipped));
+    }
+
+    // ---------------------------------------------------------------- rooms.csv
+    private void loadRooms(DataSet data, Path path) {
+        List<String[]> lines = readLines(data, path);
+        if (lines == null) return;
+        int skipped = 0;
+        for (String[] entry : lines) {
+            String[] f = entry[1].split(",", -1);
+            try {
+                if (f.length < 3) throw new IllegalArgumentException("incomplete record (id, type and capacity are required)");
+                String id = f[0].trim();
+                RoomType type = RoomType.parse(f[1]);
+                if (type == null) throw new IllegalArgumentException("unknown room type \"" + f[1].trim() + "\"");
+                int capacity = parseInt(f[2], "capacity");
+                if (capacity <= 0) throw new IllegalArgumentException("capacity must be greater than 0");
+                if (data.getRooms().containsKey(id)) throw new IllegalArgumentException("duplicate room " + id);
+                Room room = new Room(id, type, capacity);
+                if (f.length > 3) room.getAvailability().parse(f[3]);
+                data.getRooms().put(id, room);
+            } catch (IllegalArgumentException e) {
+                warn(data, path, entry[0], e.getMessage() + " -> record skipped");
+                skipped++;
+            }
+        }
+        data.getSummary().add(String.format("Reading %-28s %d rooms loaded, %d skipped",
+                path + " ", data.getRooms().size(), skipped));
+    }
+
+    // ---------------------------------------------------------------- courses.csv
+    private void loadCourses(DataSet data, Path path) {
+        List<String[]> lines = readLines(data, path);
+        if (lines == null) return;
+        int skipped = 0;
+        for (String[] entry : lines) {
+            String[] f = entry[1].split(",", -1);
+            try {
+                if (f.length < 7) throw new IllegalArgumentException("incomplete record (7 fields expected, found " + f.length + ")");
+                String code = f[0].trim();
+                if (code.isEmpty()) throw new IllegalArgumentException("course code is empty");
+                if (data.getCourses().containsKey(code)) throw new IllegalArgumentException("duplicate course " + code);
+                int year = parseInt(f[2], "year");
+                if (year < 1 || year > 4) throw new IllegalArgumentException("year must be 1-4, found " + year);
+                int theory = parseInt(f[4], "theory hours");
+                int lab = parseInt(f[5], "lab hours");
+                int students = parseInt(f[6], "students");
+                if (theory < 0 || lab < 0) throw new IllegalArgumentException("hours cannot be negative");
+                if (theory + lab == 0) throw new IllegalArgumentException("course has no theory or lab hours");
+                if (students <= 0) throw new IllegalArgumentException("students must be greater than 0");
+                Instructor ins = data.getInstructors().get(f[3].trim());
+                if (ins == null) throw new IllegalArgumentException("instructor \"" + f[3].trim() + "\" not found");
+                Course course = new Course(code, f[1].trim(), year, ins, theory, lab, students);
+                ins.addCourse(course);
+                data.getCourses().put(code, course);
+            } catch (IllegalArgumentException e) {
+                warn(data, path, entry[0], e.getMessage() + " -> record skipped");
+                skipped++;
+            }
+        }
+        data.getSummary().add(String.format("Reading %-28s %d courses loaded (%d sessions), %d skipped",
+                path + " ", data.getCourses().size(), data.getSessions().size(), skipped));
+    }
+
+    // ---------------------------------------------------------------- constraints.txt
+    private void loadConstraints(DataSet data, Path path) {
+        List<String[]> lines = readLines(data, path);
+        if (lines == null) return;
+        int skipped = 0;
+        int mandatory = 0;
+        for (String[] entry : lines) {
+            String[] f = entry[1].split(";", -1);
+            try {
+                if (f.length < 5) throw new IllegalArgumentException("incomplete record (5 fields expected)");
+                Course course = data.getCourses().get(f[0].trim());
+                if (course == null) throw new IllegalArgumentException("course \"" + f[0].trim() + "\" not found");
+                SessionType type = SessionType.parse(f[1]);
+                if (type == null) throw new IllegalArgumentException("session must be T or L");
+                Session session = course.getSession(type);
+                if (session == null) throw new IllegalArgumentException(course.getCode() + " has no " + type + " session");
+                String priority = f[4].trim().toUpperCase();
+                if (!priority.equals("MANDATORY") && !priority.equals("PREFERRED")) {
+                    throw new IllegalArgumentException("priority must be MANDATORY or PREFERRED");
+                }
+                boolean isMandatory = priority.equals("MANDATORY");
+                String kindText = f[2].trim().toUpperCase();
+                String value = f[3].trim();
+                SpecialRequest.Kind kind;
+                if (kindText.equals("FIXED_TIME")) {
+                    kind = SpecialRequest.Kind.FIXED_TIME;
+                    TimeSlot slot = TimeSlot.parse(value);
+                    if (isMandatory) session.setFixedStart(slot);
+                } else if (kindText.equals("REQUIRED_ROOM")) {
+                    kind = SpecialRequest.Kind.REQUIRED_ROOM;
+                    Room room = data.getRooms().get(value);
+                    if (room == null) throw new IllegalArgumentException("room \"" + value + "\" not found");
+                    if (isMandatory) session.setRequiredRoom(room);
+                } else {
+                    throw new IllegalArgumentException("unknown request type \"" + f[2].trim() + "\"");
+                }
+                data.getRequests().add(new SpecialRequest(session, kind, value, isMandatory));
+                if (isMandatory) mandatory++;
+            } catch (IllegalArgumentException e) {
+                warn(data, path, entry[0], e.getMessage() + " -> request ignored");
+                skipped++;
+            }
+        }
+        data.getSummary().add(String.format("Reading %-28s %d requests loaded (%d mandatory, %d preferred), %d ignored",
+                path + " ", data.getRequests().size(), mandatory, data.getRequests().size() - mandatory, skipped));
     }
 }

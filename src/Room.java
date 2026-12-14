@@ -1,14 +1,9 @@
-import java.util.ArrayList;
-import java.util.List;
-
-/**
- * A classroom or laboratory with a capacity and unavailable periods (HC-05, HC-06, HC-09).
- */
+/** A classroom or laboratory with a capacity (HC-05), a type (HC-06) and unavailable periods (HC-09). */
 public class Room {
     private final String id;
     private final RoomType type;
     private final int capacity;
-    private final List<TimeSlot> unavailableSlots = new ArrayList<>();
+    private final WeeklyAvailability availability = new WeeklyAvailability();
 
     public Room(String id, RoomType type, int capacity) {
         this.id = id;
@@ -16,43 +11,21 @@ public class Room {
         this.capacity = capacity;
     }
 
-    public String getId() {
-        return id;
-    }
+    public String getId() { return id; }
+    public RoomType getType() { return type; }
+    public int getCapacity() { return capacity; }
+    public WeeklyAvailability getAvailability() { return availability; }
 
-    public RoomType getType() {
-        return type;
-    }
-
-    public int getCapacity() {
-        return capacity;
-    }
-
-    public List<TimeSlot> getUnavailableSlots() {
-        return unavailableSlots;
-    }
-
-    public void addUnavailable(TimeSlot slot) {
-        unavailableSlots.add(slot);
-    }
-
-    /** HC-05 and HC-06: right type and enough seats for the session. */
+    /** HC-06 and HC-05 together: right type and enough seats. */
     public boolean isSuitableFor(Session session) {
         return type == session.getRequiredRoomType() && capacity >= session.getStudents();
     }
 
-    /** HC-09: true if the room is open for the whole block. */
-    public boolean isAvailable(TimeSlot slot) {
-        for (TimeSlot u : unavailableSlots) {
-            if (u.overlaps(slot)) {
-                return false;
-            }
-        }
-        return true;
+    /** HC-09: the room is open for every hour of the block. */
+    public boolean isAvailable(int day, int start, int hours) {
+        return availability.isAvailable(day, start, hours);
     }
 
     @Override
-    public String toString() {
-        return id;
-    }
+    public String toString() { return id; }
 }
