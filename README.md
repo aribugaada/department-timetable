@@ -56,3 +56,15 @@ have made room for it.
 
 ## Tests
 The 14 manual test scenarios, their data and inputs are described in `tests/README.md`; outputs are in `output/tests/`.
+
+## Final submission
+| Item | File |
+|---|---|
+| Demonstration video (4:52) | [docs/video/demo-video.mp4](docs/video/demo-video.mp4) (if it does not play in the browser, use the download button) |
+| Software Requirements Specification | [docs/requirements/SRS-final.pdf](docs/requirements/SRS-final.pdf) |
+| Software Design Document | [docs/design/SDD-final.pdf](docs/design/SDD-final.pdf) |
+| UML class diagram | [docs/design/class-diagram-final.png](docs/design/class-diagram-final.png) |
+| Algorithm flowchart | [docs/design/flowchart-final.png](docs/design/flowchart-final.png) |
+| Test results | [docs/testing/Test-Results.pdf](docs/testing/Test-Results.pdf) |
+| Sample timetables | [output/timetable.txt](output/timetable.txt), [output/timetable.csv](output/timetable.csv) |
+| Sample classroom request email | [output/classroom_request_SENG201.txt](output/classroom_request_SENG201.txt) |
