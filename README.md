@@ -1,8 +1,8 @@
-# Department Course Timetable Management System — SENG 271 Team [XX]
+# Department Course Timetable Management System — SENG 271
 
 | Member | GitHub |
 |---|---|
-| Selin Karaceroğlu | seliinkraca1 |
+| Selin Karacaferoğlu | seliinkraca1 |
 | Ada Arıbuğa | aribugaada |
 
 A console application that reads course, instructor, room and special-request files, generates a weekly
